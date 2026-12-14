@@ -204,7 +204,7 @@
     poem: '一池天水，半壁云山', prose: '十六座山峰围着一汪深蓝的天池。风从火山口刮过，雪线以下是岳桦与云杉，天空蓝得像被洗过一样。',
     atmo: A('noon', { sun: [33, 50], fog: [0.00005, 0.002, 900, 0.000008], cover: 0.2, zenith: '#1a52a8', grade: { contrast: 1.1, sat: 1.15, tint: '#f2f8ff' } }),
     shadowC: [0, 1000, 0], shadowR: 1500, drift: 1.0, clear: 12, ao: 5, aoK: 0.8,
-    path: [[-900, 1440, 900, 0, 1060, 0, 46], [-420, 1340, 620, 0, 1060, 0, 46], [-60, 1250, 470, 40, 1060, -40, 48], [380, 1220, 260, 0, 1060, 0, 50], [800, 1310, -200, 0, 1080, 0, 54]],
+    path: [[-1100, 1560, 1000, 0, 1080, 0, 46], [-520, 1470, 700, 0, 1070, 0, 46], [-240, 1420, 560, 60, 1050, -60, 48], [300, 1400, 380, 0, 1060, -80, 50], [900, 1480, -200, 0, 1090, 0, 54]],
     build: function* (env) {
       const height = (x, z) => {
         const d = Math.hypot(x, z), cone = 1380 * Math.exp(-Math.pow(d / 1700, 1.6));
@@ -216,9 +216,10 @@
       yield* W.terrain(env, {
         size: 4400, res: 512, mesh: 448, height, sun: H.sun(env.def.atmo), surf: [0, 0.8, 0.006, 1.6], shadowSteps: 64,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
-          H.lerp3(o, pum, rock, SH.sstep(0.3, 0.7, N.fbm(x * 0.01, z * 0.01, 3) * 0.5 + 0.5)); H.lerp3(o, alp, o, SH.sstep(1150, 1000, h) * SH.sstep(0.6, 0.3, sl));
+          const inner = SH.sstep(640, 500, Math.hypot(x, z)), pk = N.fbm(x * 0.012, z * 0.012, 3) * 0.5 + 0.5;
+          H.lerp3(o, pum, rock, SH.sstep(0.3, 0.7, N.fbm(x * 0.01, z * 0.01, 3) * 0.5 + 0.5)); H.lerp3(o, o, alp, SH.sstep(1000, 1150, h) * SH.sstep(0.3, 0.6, sl) * (1 - inner));
           const k = 0.78 + 0.44 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k;
-          o[3] = SH.sstep(0.5, 0.9, sl) * 0.45; o[4] = SH.sstep(1130, 1240, h + 70 * N.fbm(x * 0.006, z * 0.006, 2)) * SH.sstep(1.3, 0.7, sl); o[5] = 0;
+          o[3] = Math.min(1, SH.sstep(0.5, 0.9, sl) * 0.45 + inner * 0.5); o[4] = Math.max(SH.sstep(1130, 1240, h + 70 * N.fbm(x * 0.006, z * 0.006, 2)) * SH.sstep(1.3, 0.7, sl), inner * SH.sstep(0.42, 0.62, pk) * 0.9); o[5] = 0;
         }
       });
       W.water(env, { level: 1062, color: '#2a5a8a', absorb: [0.3, 0.1, 0.05], scale: 1 / 30, chop: 0.14, flow: 0.01 });
@@ -293,7 +294,7 @@
     poem: '黄河之水天上来，奔流到海不复回', prose: '千里黄河收进一壶。浊浪从三十米高的石槽跌落，水雾腾起数丈，晴日里横出一道彩虹，轰鸣声震得脚下的岩石都在发抖。',
     atmo: A('noon', { sun: [144, 52], fog: [0.00012, 0.004, 0, 0.00002], cover: 0.25, rays: 0.5, grade: { contrast: 1.08, sat: 1.1, tint: '#fff6e4' } }),
     shadowC: [0, 0, 0], shadowR: 420, drift: 0.5, clear: 2.5, free: true, ao: 3,
-    path: [[320, 140, 240, 0, -8, 0, 46], [250, 100, 150, 0, -12, 0, 46], [190, 66, 78, 0, -12, 0, 48], [150, 24, 30, 0, -18, 0, 50], [240, -8, 22, 0, -16, 0, 54]],
+    path: [[320, 140, 240, 0, -8, 0, 46], [200, 70, 40, 0, -12, 0, 46], [90, 4, 14, 0, -14, 0, 48], [60, -6, 10, -6, -16, 0, 52], [240, -8, 22, 0, -16, 0, 54]],
     build: function* (env) {
       const zc = x => 40 * Math.sin(x * 0.004), hw = x => x < 0 ? 58 + 8 * Math.sin(x * 0.012) : 30 + 0.02 * x + 5 * Math.sin(x * 0.013), bed = x => x < 0 ? -3 : SH.lerp(-3, -33, SH.sstep(-8, 8, x));
       const height = (x, z) => { const d = Math.abs(z - zc(x)), ww = hw(x), top = 72 + 20 * N.fbm(x * 0.004, z * 0.004, 4) + 5 * N.fbm(x * 0.02, z * 0.02, 3); return bed(x) + (top - bed(x)) * Math.pow(SH.sstep(ww, ww + 55, d), 0.8); };
