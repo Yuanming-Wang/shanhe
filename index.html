@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>山河 · 中国 — 标志性景观实时三维漫游</title>
+<style>
+:root{--ink:#0c1416;--paper:#e8f1f1;--verm:#c23a2b;--amber:#ffb454;--kai:"KaiTi","STKaiti","Kaiti SC","AR PL UKai CN","Noto Serif CJK SC","Songti SC","SimSun",serif;--hei:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:auto;background:#0c1416}
+body{margin:0;color:var(--paper);font-family:var(--hei);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;background:#0c1416}
+#scroll{position:relative;width:1px;pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3.2vw,44px);pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;pointer-events:auto;text-shadow:0 1px 14px rgba(0,0,0,.6)}
+.seal{width:34px;height:34px;background:var(--verm);color:#fff5ea;font-family:var(--kai);font-size:20px;line-height:34px;text-align:center;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.brand b{font-family:var(--kai);font-size:21px;letter-spacing:.32em;font-weight:400}
+.brand small{font-size:11px;letter-spacing:.3em;opacity:.7}
+.tools{display:flex;gap:10px;pointer-events:auto}
+.tools button{font-size:12px;letter-spacing:.2em;padding:8px 14px;border:1px solid rgba(232,241,241,.34);border-radius:20px;background:rgba(12,20,22,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s,border-color .25s}
+.tools button:hover{background:rgba(12,20,22,.55);border-color:rgba(232,241,241,.7)}
+.hud{--a:0;position:fixed;z-index:15;left:clamp(18px,4.2vw,68px);bottom:clamp(26px,7vh,84px);max-width:min(520px,78vw);opacity:var(--a);pointer-events:none;text-shadow:0 1px 18px rgba(0,0,0,.62),0 0 2px rgba(0,0,0,.5)}
+.hud::before{content:"";position:absolute;left:-60px;right:-80px;top:-50px;bottom:-70px;background:radial-gradient(ellipse at 30% 60%,rgba(6,12,14,.5),rgba(6,12,14,0) 68%);z-index:-1}
+.hud .no{font-size:12px;letter-spacing:.34em;color:var(--amber);margin-bottom:10px}
+.hud .no i{font-style:normal;opacity:.6}
+.hud h2{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(40px,6.4vw,84px);letter-spacing:.16em;line-height:1.08}
+.hud h2 span{font-size:.42em;letter-spacing:.3em;margin-left:.5em;opacity:.86;vertical-align:.35em}
+.hud .meta{margin-top:12px;font-size:12px;letter-spacing:.26em;opacity:.82}
+.hud .poem{margin:18px 0 0;font-family:var(--kai);font-size:clamp(18px,2vw,25px);letter-spacing:.18em;line-height:1.6}
+.hud .prose{margin:10px 0 0;font-size:13.5px;line-height:1.9;letter-spacing:.06em;opacity:.84;max-width:30em}
+.dots{position:fixed;z-index:16;right:clamp(12px,2.2vw,30px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px}
+.dot{position:relative;padding:3px;display:flex;align-items:center;justify-content:flex-end}
+.dot i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(232,241,241,.5);box-shadow:0 0 6px rgba(0,0,0,.5);transition:transform .3s,background .3s}
+.dot.on i{background:var(--amber);transform:scale(1.7)}
+.dot span{position:absolute;right:22px;white-space:nowrap;font-size:12px;letter-spacing:.18em;opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;text-shadow:0 1px 10px rgba(0,0,0,.7);pointer-events:none}
+.dot:hover span{opacity:1;transform:none}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;height:2px;background:rgba(232,241,241,.12)}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--verm),var(--amber));transform-origin:0 50%;transform:scaleX(0)}
+.intro{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(8,14,16,.5),rgba(8,14,16,.12) 60%,rgba(8,14,16,.42));text-shadow:0 2px 30px rgba(0,0,0,.7)}
+.intro h1{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(72px,15vw,200px);letter-spacing:.3em;padding-left:.3em;line-height:1}
+.intro h1 em{font-style:normal;color:var(--verm);font-size:.36em;vertical-align:.9em;margin-left:-.2em;letter-spacing:0}
+.intro p{margin:22px 0 0;font-size:clamp(13px,1.4vw,17px);letter-spacing:.6em;padding-left:.6em;opacity:.92}
+.intro .hint{position:absolute;bottom:7vh;font-size:12px;letter-spacing:.4em;opacity:.8;animation:bob 2.4s ease-in-out infinite}
+.intro .hint::after{content:"";display:block;width:1px;height:38px;margin:12px auto 0;background:linear-gradient(var(--paper),transparent)}
+@keyframes bob{50%{transform:translateY(8px)}}
+.outro{position:fixed;inset:0;z-index:14;opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(8,14,16,.72);text-shadow:0 2px 24px rgba(0,0,0,.7)}
+.outro h3{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(44px,8vw,96px);letter-spacing:.3em;padding-left:.3em}
+.outro p{margin:20px 0 0;font-size:13px;letter-spacing:.5em;opacity:.8}
+.index{position:fixed;inset:0;z-index:30;background:rgba(8,14,16,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;overflow:auto;padding:96px clamp(18px,5vw,80px) 60px}
+.index.on{opacity:1;visibility:visible}
+.index h4{margin:0 0 6px;font-family:var(--kai);font-weight:400;font-size:34px;letter-spacing:.3em}
+.index .lead{font-size:12px;letter-spacing:.3em;opacity:.65;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.card{text-align:left;padding:14px 14px 12px;border:1px solid rgba(232,241,241,.16);border-radius:6px;background:rgba(232,241,241,.03);transition:background .25s,border-color .25s,transform .25s;display:flex;flex-direction:column;gap:3px}
+.card:hover{background:rgba(232,241,241,.1);border-color:rgba(255,180,84,.6);transform:translateY(-2px)}
+.card em{font-style:normal;font-size:11px;letter-spacing:.2em;color:var(--amber)}
+.card b{font-family:var(--kai);font-weight:400;font-size:24px;letter-spacing:.16em}
+.card small{font-size:12px;letter-spacing:.24em;opacity:.75}
+.card u{text-decoration:none;font-size:11px;letter-spacing:.12em;opacity:.5;margin-top:4px}
+#indexClose{position:absolute;top:24px;right:clamp(18px,3.2vw,44px);font-size:12px;letter-spacing:.2em;padding:8px 14px;border:1px solid rgba(232,241,241,.34);border-radius:20px}
+.loader{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--kai);font-size:22px;letter-spacing:.5em;color:#1a2426;opacity:0;transition:opacity .2s;pointer-events:none}
+.loader.on{opacity:.85}
+.toast{position:fixed;z-index:40;left:50%;bottom:34px;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;padding:9px 18px;border-radius:20px;background:rgba(12,20,22,.7);opacity:0;transition:opacity .4s;pointer-events:none}
+.toast.on{opacity:1}
+.nogl{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;letter-spacing:.1em;background:#0c1416}
+body.nogl .nogl{display:flex}
+body.shot{overflow:hidden}
+body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .intro,body.shot .outro,body.shot .index,body.shot .loader,body.shot .toast{display:none}
+@media (max-width:760px){.brand small,.hud .prose{display:none}.dots{gap:6px}.dot i{width:5px;height:5px}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="山河中国实时三维场景"></canvas>
+<header class="top">
+  <div class="brand"><span class="seal">山</span><b>山河</b><small>中国标志性景观 · 实时三维</small></div>
+  <div class="tools"><button id="btnQ" type="button">画质 中</button><button id="btnIndex" type="button" aria-expanded="false">目录</button></div>
+</header>
+<aside class="hud" id="hud">
+  <div class="no"><span id="no">01</span> <i>/ <span id="total">00</span></i></div>
+  <h2><span id="name" style="font-size:1em;margin:0;letter-spacing:.16em;vertical-align:baseline">山河</span><span id="sub"></span></h2>
+  <div class="meta" id="meta"></div>
+  <p class="poem" id="poem"></p>
+  <p class="prose" id="prose"></p>
+</aside>
+<nav class="dots" id="dots" aria-label="场景导航"></nav>
+<div class="bar"><b id="bar"></b></div>
+<section class="intro" id="intro">
+  <h1>山河<em>中国</em></h1>
+  <p>从江南烟雨到珠峰金顶 · 实时三维漫游</p>
+  <div class="hint">向下滚动</div>
+</section>
+<section class="outro" id="outro">
+  <h3>山河未央</h3>
+  <p>四十余景 · 皆为程序实时生成</p>
+</section>
+<div class="index" id="index">
+  <button id="indexClose" type="button">关闭</button>
+  <h4>山河目录</h4>
+  <div class="lead">点击直达 · 滚动浏览</div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="loader" id="loader">云起</div>
+<div class="toast" id="toast"></div>
+<div class="nogl" id="nogl"></div>
+<div id="scroll"></div>
+<script src="vendor/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/glsl.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/world.js"></script>
+<script src="js/life.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/scenes-a.js"></script>
+<script src="js/scenes-b.js"></script>
+<script src="js/scenes-c.js"></script>
+<script src="js/scenes-d.js"></script>
+<script src="js/scenes-e.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
