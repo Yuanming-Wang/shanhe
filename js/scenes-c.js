@@ -301,41 +301,57 @@
   SH.scn({
     id: 'huangguoshu', name: '黄果树', sub: '瀑布', region: '贵州 · 安顺', lat: 25.99, lon: 105.67,
     poem: '白水如棉不用弓弹花自散', prose: '七十七米落差，一百米宽的水幕。犀牛潭上水雾如雨，轰鸣声数里可闻，喀斯特的峰丛在四周层层叠叠地绿着。',
-    atmo: A('morning', { sun: [120, 30], fog: [0.00014, 0.004, 0, 0.00002], cover: 0.3, rays: 0.7, grade: { contrast: 1.08, sat: 1.1, tint: '#f6f8f0' } }),
+    atmo: A('morning', { sun: [120, 40], fog: [0.00016, 0.004, 0, 0.00002], cover: 0.55, rays: 0.45, grade: { contrast: 1.1, sat: 1.05, tint: '#f4f8f2' } }),
     shadowC: [60, 0, 0], shadowR: 460, drift: 0.5, clear: 2.5, free: true, ao: 4,
     path: [[360, 150, 220, 0, 34, 0, 46], [260, 80, 150, 0, 36, 0, 46], [190, 40, 100, 0, 36, 0, 48], [150, 14, 60, 0, 40, 0, 52], [220, 70, -130, 0, 36, 0, 54]],
     build: function* (env) {
       const zc = x => 30 * Math.sin(x * 0.003);
+      /* the cliff foot wanders, rocks at the lip split the river into separate chutes, and a ledge halfway down catches part of the water */
       const height = (x, z) => {
-        const d = Math.abs(z - zc(x)), upper = x < 0 ? 78 - 2.5 * SH.sstep(54, 30, d) : 78 - 78 * SH.sstep(0, 9, x);
-        const low = -3.5 + 3 * SH.sstep(30, 90, d) + 2 * N.fbm(x * 0.02, z * 0.02, 2);
-        const karst = SH.sstep(110, 300, d) * (40 + 190 * Math.pow(N.ridged(x * 0.0014 + 4, z * 0.0014, 5), 1.4));
-        return SH.lerp(low, upper - 76 * SH.sstep(0, 9, x), SH.sstep(58, 48, d)) + karst * SH.sstep(-40, 40, x);
+        const d = Math.abs(z - zc(x)), foot = 9 + 6 * N.vnoise(z * 0.05, 7.7);
+        const ledge = 34 * SH.sstep(3, 6, x) * SH.sstep(13, 10, x) * SH.sstep(44, 32, Math.abs(z + 4));
+        const lip = 2.6 * SH.sstep(-7, -1.5, x) * SH.sstep(0.6, -0.4, x) * SH.sstep(0.56, 0.78, N.vnoise(z * 0.07, 1.9));
+        const upper = x < 0 ? 78 - 2.5 * SH.sstep(66, 40, d) + lip : Math.max(78 - 82 * SH.sstep(0, foot, x), ledge);
+        const low = -9 + 3 * SH.sstep(30, 90, d) + 2 * N.fbm(x * 0.02, z * 0.02, 2);
+        const karst = SH.sstep(95, 260, d) * (40 + 190 * Math.pow(N.ridged(x * 0.0014 + 4, z * 0.0014, 5), 1.4));
+        const sill = 10.2 * SH.sstep(91, 93.5, x) * SH.sstep(98, 95.5, x) * SH.sstep(120, 95, d);
+        return SH.lerp(low, upper, SH.sstep(70, 58, d)) + sill + karst;
       };
-      const rock = H.rgb('#7a766a'), veg = H.rgb('#3f6a30'), grass = H.rgb('#557a36'), mud = H.rgb('#4a4638');
+      const rock = H.rgb('#a58d66'), veg = H.rgb('#3f6a30'), grass = H.rgb('#557a36'), mud = H.rgb('#4a4638'), trav = H.rgb('#cfc9b6');
       yield* W.terrain(env, {
         size: 1800, res: 448, mesh: 384, height, sun: H.sun(env.def.atmo), surf: [0, 0.9, 0.014, 1.4], shadowSteps: 56,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
           if (h < 0.3) H.set(o, mud, 0.85 + 0.3 * N.vnoise(x * 0.06, z * 0.06));
-          else { H.lerp3(o, grass, rock, SH.sstep(0.35, 0.75, sl)); H.lerp3(o, o, veg, SH.sstep(0.5, 0.25, sl) * SH.sstep(0.35, 0.65, N.fbm(x * 0.012, z * 0.012, 3) * 0.5 + 0.5)); const k = 0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; }
+          else { const cl = SH.sstep(0.35, 0.75, sl); H.lerp3(o, grass, rock, cl); H.lerp3(o, o, veg, SH.sstep(0.5, 0.25, sl) * SH.sstep(0.35, 0.65, N.fbm(x * 0.012, z * 0.012, 3) * 0.5 + 0.5)); H.lerp3(o, o, veg, cl * 0.8 * SH.sstep(0.5, 0.72, N.vnoise(x * 0.07 + 3, z * 0.07))); const k = (0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3)) * (1 - 0.4 * cl * SH.sstep(20, 6, x) * SH.sstep(-3, 1, x)); o[0] *= k; o[1] *= k; o[2] *= k; if (x > 90 && x < 99 && h > 0.15 && h < 1.7) H.lerp3(o, o, trav, 0.55); }
           o[3] = SH.sstep(0.3, 0.7, sl); o[4] = 0; o[5] = 0;
         }
       });
-      W.water(env, { level: 78, size: 900, cx: -456, color: '#3f6a5a', absorb: [0.3, 0.12, 0.14], scale: 1 / 24, chop: 0.16, flow: 0.05, foam: 0.6 });
-      W.water(env, { level: 0, size: 1200, cx: 610, color: '#3f6a5a', absorb: [0.3, 0.12, 0.14], scale: 1 / 20, chop: 0.26, flow: 0.06, foam: 1 });
+      W.water(env, { level: 78, size: 900, cx: -456, color: '#4a8a70', absorb: [0.22, 0.08, 0.1], scale: 1 / 24, chop: 0.16, flow: 0.05, foam: 0.6 });
+      W.water(env, { level: 0, size: 1200, cx: 610, color: '#4a8a70', absorb: [0.22, 0.08, 0.1], scale: 1 / 20, chop: 0.26, flow: 0.06, foam: 0.12 });
       W.sky(env, { cirrus: 0.35 });
       W.clouds(env, { base: 1300, top: 2800, scale: 5000, density: 0.01, fog: 0.00003 });
-      W.fall(env, { a: [0, -48], b: [0, 48], top: 78.2, bottom: -0.5, run: 13, dx: 1, dz: 0, color: '#c8d8dc', foam: '#ffffff', repeat: 7, flow: 0.75, wide: 1.08, opacity: 0.95, soft: 3 });
+      /* the main curtain, a thicker front layer of jets, thin side veils, the second drop off the ledge and the low travertine cascade downstream */
+      W.fall(env, { a: [0.5, -46], b: [0.5, 42], top: 78.2, bottom: -0.6, run: 8, dx: 1, dz: 0, color: '#c4d6d8', foam: '#ffffff', repeat: 7, flow: 0.75, wide: 1.06, opacity: 0.95, soft: 3 });
+      W.fall(env, { a: [2.5, -30], b: [2.5, 18], top: 78.0, bottom: -0.6, run: 9.5, dx: 1, dz: 0, color: '#d4e2e4', foam: '#ffffff', repeat: 10, flow: 1.05, wide: 1.1, opacity: 0.8, soft: 3, cols: 20, seg: 12 });
+      W.fall(env, { a: [0.8, -57], b: [0.8, -48], top: 77.8, bottom: -0.6, run: 9, dx: 1, dz: 0, color: '#b8ccd0', foam: '#f4f8fa', repeat: 2.5, flow: 0.6, wide: 1.2, opacity: 0.7, soft: 2.5 });
+      W.fall(env, { a: [1.2, 44], b: [1.2, 53], top: 77.6, bottom: -0.6, run: 10, dx: 1, dz: 0, color: '#b8ccd0', foam: '#f4f8fa', repeat: 2.5, flow: 0.66, wide: 1.2, opacity: 0.7, soft: 2.5 });
+      W.fall(env, { a: [10, -30], b: [10, 22], top: 34.4, bottom: -0.6, run: 5, dx: 1, dz: 0, color: '#c8d8dc', foam: '#ffffff', repeat: 9, flow: 0.9, wide: 1.12, opacity: 0.85, soft: 3 });
+      /* the travertine sill downstream is painted pale in the terrain pass instead of a sheet */
       const K = W.kit(env), Hf = env.heightAt;
       K.at(96, Hf(96, 70) - 0.3, 70).pavilion({ r: 2.8, h: 3.4, roofH: 2.6 }).end();
       H.ribbon(K, Hf, [[96, 64], [110, 40], [118, 14]], { w: 3, h: 0.4, col: '#8f8a7c', lift: 0.2, step: 4, rail: true });
       for (const [x, z, r] of [[26, 44, 6], [34, -50, 7], [60, 62, 5], [16, -30, 4]]) K.rock({ x, y: Hf(x, z) + r * 0.2, z, r, sx: 1.2, sy: 0.8, sz: 1, seed: x, col: '#6a665c', rough: 0.4 });
       W.scatter(env, {
-        geo: fl.broadleaf(4, '#3f6b2c'), count: 2200, bounds: [-850, -850, 850, 850], cells: 10, seed: 251,
+        geo: fl.broadleaf(4, '#2e5224'), count: 3600, bounds: [-850, -850, 850, 850], cells: 10, seed: 251,
         place: (x, z, r) => { const h = Hf(x, z); if (h < 2 || H.slope(Hf, x, z, 4) > 1.2) return null; return [x, h - 0.4, z, 9 + r() * 9, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
       });
-      W.mist(env, { count: 50, bounds: [-10, -70, 120, 70], y: 14, jitter: 20, size: [16, 40], opacity: 0.5, color: '#f4f8fa', drift: [1.4, 0.2] });
-      W.particles(env, { kind: 1, count: 5000, box: [90, 60, 90], vel: [0.6, -1.2, 0], size: 0.28, swirl: 2, color: '#f4f8fa', opacity: 0.3, soft: 4, fixed: true });
+      /* shrubs clinging to the cliff face, the ledge and the lip */
+      W.scatter(env, {
+        geo: fl.bush(7, '#27481f'), count: 1100, bounds: [-40, -90, 40, 90], cells: 6, seed: 252,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.5 || h > 80) return null; return [x, h - 0.2, z, 2.2 + r() * 3.6, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
+      });
+      W.mist(env, { count: 70, bounds: [-6, -80, 60, 80], y: 9, jitter: 16, size: [16, 40], opacity: 0.42, color: '#f4f8fa', drift: [1.4, 0.2] });
+      W.particles(env, { kind: 1, count: 3500, box: [90, 60, 90], vel: [0.6, -1.2, 0], size: 0.2, swirl: 2, color: '#f4f8fa', opacity: 0.22, soft: 4, fixed: true });
       W.birds(env, { count: 12, center: [40, 110, 0], radius: 240, height: 40, speed: 0.1, size: 1.8 });
     }
   });

@@ -118,7 +118,7 @@
   }
   function showTitle(s, i) {
     $('tcNo').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
-    $('tcName').innerHTML = [...s.name].map((ch, k) => '<span style="--i:' + k + '">' + ch + '</span>').join('');
+    $('tcName').innerHTML = [...s.name].map((ch, k) => '<span data-ch="' + ch + '" style="--i:' + k + '">' + ch + '</span>').join('');
     $('tcSub').textContent = s.sub || ''; $('tcRegion').textContent = s.region; $('tcPoem').textContent = s.poem || '';
     tc.classList.remove('on', 'out'); void tc.offsetWidth; tc.classList.add('on');
   }

@@ -90,12 +90,25 @@ body.shot{overflow:hidden}
 #veil i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 52%,rgba(8,14,16,.3),rgba(8,14,16,.8));opacity:0;transition:opacity .9s}
 #veil.dim i{opacity:1}
 #veil.off{opacity:0;transition:opacity 1.3s ease}
+#veil::before{content:"";position:absolute;inset:-20%;z-index:2;background:linear-gradient(115deg,transparent 38%,rgba(255,236,200,0) 44%,rgba(255,236,200,.34) 50%,rgba(255,236,200,0) 56%,transparent 62%);transform:translateX(-120%);pointer-events:none}
+#veil.on::before{animation:veilSweep 1.9s .25s cubic-bezier(.4,0,.2,1) both}
+@keyframes veilSweep{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+#veil::after{content:"";position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;background-image:radial-gradient(circle,rgba(240,205,150,.85) 0 1.1px,transparent 1.7px),radial-gradient(circle,rgba(255,255,255,.6) 0 .8px,transparent 1.4px),radial-gradient(circle,rgba(240,205,150,.55) 0 1.4px,transparent 2.1px),radial-gradient(circle,rgba(255,255,255,.45) 0 .7px,transparent 1.3px);background-size:150px 150px,97px 97px,233px 233px,67px 67px;background-position:0 0,40px 60px,90px 20px,15px 110px;transition:opacity .8s}
+#veil.dim::after{opacity:.75;animation:veilDust 7s linear infinite}
+@keyframes veilDust{from{background-position:0 0,40px 60px,90px 20px,15px 110px}to{background-position:36px -150px,12px -97px,-60px -233px,25px -67px}}
+#veil.off img{transform:scale(1.08);filter:blur(16px) saturate(1.1);transition:transform 1.3s ease,filter 1.3s ease}
+#veil i::before,#veil i::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#0c1416;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#veil i::before{top:0;transform:translateY(-101%)}#veil i::after{bottom:0;transform:translateY(101%)}
+#veil.dim i::before,#veil.dim i::after{transform:none}
 #titlecard{position:fixed;inset:0;z-index:33;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;visibility:hidden;text-shadow:0 2px 34px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.5);padding:0 24px}
 #titlecard.on{opacity:1;visibility:visible}
 #titlecard.out{opacity:0;transition:opacity .9s ease}
 #titlecard .tc-no{font-size:13px;letter-spacing:.6em;text-indent:.6em;color:var(--amber);margin-bottom:20px;opacity:0}
 #titlecard .tc-name{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(64px,12.5vw,176px);letter-spacing:.2em;text-indent:.2em;line-height:1.05}
-#titlecard .tc-name span{display:inline-block;opacity:0;transform:translateY(55%) rotate(5deg);filter:blur(10px)}
+#titlecard .tc-name span{display:inline-block;position:relative;opacity:0;transform:translateY(55%) rotate(5deg);filter:blur(10px)}
+#titlecard .tc-name span::after{content:attr(data-ch);position:absolute;left:0;top:0;color:transparent;background:linear-gradient(110deg,transparent 35%,rgba(255,226,170,.95) 50%,transparent 65%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;pointer-events:none;opacity:0}
+#titlecard.on .tc-name span::after{animation:tcGold 1.5s cubic-bezier(.3,0,.3,1) both;animation-delay:calc(1.25s + var(--i) * 120ms)}
+@keyframes tcGold{0%{opacity:1;background-position:130% 0}60%{opacity:1}100%{opacity:0;background-position:-30% 0}}
 #titlecard .tc-line{display:block;width:min(440px,62vw);height:1px;margin:28px 0 24px;background:linear-gradient(90deg,transparent,var(--paper),transparent);transform:scaleX(0)}
 #titlecard .tc-sub{margin:0;font-family:var(--kai);font-size:clamp(20px,2.7vw,36px);letter-spacing:.5em;text-indent:.5em;opacity:0}
 #titlecard .tc-region{margin:20px 0 0;font-size:12px;letter-spacing:.5em;text-indent:.5em;opacity:0}
@@ -120,7 +133,11 @@ body.shot{overflow:hidden}
 #ext.on{opacity:1;visibility:visible}
 #ext iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0c1416}
 #preload.off{opacity:0;visibility:hidden;pointer-events:none}
-#preload .pl-seal{width:56px;height:56px;background:var(--verm);color:#fff5ea;font-family:var(--kai);font-size:33px;line-height:56px;text-align:center;border-radius:6px;box-shadow:0 6px 34px rgba(194,58,43,.38);animation:plSeal 1.5s cubic-bezier(.2,.7,.2,1) both}
+#preload .pl-seal{position:relative;width:56px;height:56px;background:var(--verm);color:#fff5ea;font-family:var(--kai);font-size:33px;line-height:56px;text-align:center;border-radius:6px;box-shadow:0 6px 34px rgba(194,58,43,.38);animation:plSeal 1.5s cubic-bezier(.2,.7,.2,1) both}
+#preload .pl-seal::after{content:"";position:absolute;inset:-9px;border:1px solid rgba(232,190,120,.55);border-radius:10px;animation:plRing 2.4s ease-out infinite}
+@keyframes plRing{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(1.8)}}
+#preload::before{content:"";position:absolute;width:120vmin;height:120vmin;border-radius:50%;background:radial-gradient(circle,rgba(232,190,120,.11),transparent 62%);animation:plHalo 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes plHalo{from{transform:scale(.8) rotate(0)}to{transform:scale(1.15) rotate(40deg)}}
 #preload h1{margin:28px 0 0;font-family:var(--kai);font-weight:400;font-size:clamp(44px,8vw,100px);letter-spacing:.3em;text-indent:.3em;animation:tcUp 1.2s .2s cubic-bezier(.2,.7,.2,1) both}
 #preload h1 em{font-style:normal;color:var(--verm);font-size:.34em;vertical-align:.9em;margin-left:-.1em;letter-spacing:.1em}
 #preload p{margin:24px 0 0;font-size:12px;letter-spacing:.5em;text-indent:.5em;opacity:0;animation:tcUp 1s .7s both}
