@@ -24,7 +24,7 @@
     const idx = Math.max(0, scenes.findIndex(s => s.id === q.get('scene')));
     const inst = engine.load(idx, true);
     lap('built');
-    Promise.resolve(inst).then(inst => {
+    Promise.resolve(inst).then(inst => { window.__inst = inst; return SH.texWait ? SH.texWait() : null; }).then(() => { const inst = window.__inst;
       engine.enter(inst); engine.fade = 0; engine.drift = false; window.__inst = inst; window.__engine = engine; window.__SH = SH;
       lap('entered');
       const t0 = parseFloat(q.get('t') || '14');

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>山河 · 中国 — 标志性景观实时三维漫游</title>
 <style>
-:root{--ink:#0c1416;--paper:#e8f1f1;--verm:#c23a2b;--amber:#ffb454;--kai:"KaiTi","STKaiti","Kaiti SC","AR PL UKai CN","Noto Serif CJK SC","Songti SC","SimSun",serif;--hei:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif}
+:root{--ink:#0c1416;--paper:#e8f1f1;--verm:#c23a2b;--amber:#ffb454;--kai:"KaiTi","STKaiti","Kaiti SC","AR PL UKai CN","Noto Serif CJK SC","Songti SC","SimSun",serif;--song:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--hei:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:auto;background:#0c1416}
 body{margin:0;color:var(--paper);font-family:var(--hei);-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -16,8 +16,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .top{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3.2vw,44px);pointer-events:none}
 .brand{display:flex;align-items:center;gap:12px;pointer-events:auto;text-shadow:0 1px 14px rgba(0,0,0,.6)}
 .seal{width:34px;height:34px;background:var(--verm);color:#fff5ea;font-family:var(--kai);font-size:20px;line-height:34px;text-align:center;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-.brand b{font-family:var(--kai);font-size:21px;letter-spacing:.32em;font-weight:400}
-.brand small{font-size:11px;letter-spacing:.3em;opacity:.7}
+.brand b{font-family:var(--song);font-size:23px;letter-spacing:.5em;margin-right:-.16em;font-weight:400}
+.brand i{width:1px;height:24px;background:currentColor;opacity:.38}
+.brand small{display:flex;flex-direction:column;gap:5px;font-size:10px;letter-spacing:.34em;opacity:.8;line-height:1}
+.brand small em{font-style:normal;font-family:Georgia,"Times New Roman",serif;font-size:9px;letter-spacing:.52em;opacity:.85}
 .tools{display:flex;gap:10px;pointer-events:auto}
 .tools button{font-size:12px;letter-spacing:.2em;padding:8px 14px;border:1px solid rgba(232,241,241,.34);border-radius:20px;background:rgba(12,20,22,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s,border-color .25s}
 .tools button:hover{background:rgba(12,20,22,.55);border-color:rgba(232,241,241,.7)}
@@ -189,7 +191,7 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,b
 <body class="is-portal">
 <canvas id="gl" aria-label="山河中国实时三维场景"></canvas>
 <header class="top">
-  <div class="brand" id="brand" role="button" tabindex="0" title="返回入口"><span class="seal">山</span><b>山河</b><small>中国标志性景观 · 实时三维</small></div>
+  <div class="brand" id="brand" role="button" tabindex="0" title="返回入口"><b>山河</b><i></i><small><em>SHANHE · CHINA</em>中国标志性景观 · 实时三维</small></div>
   <div class="tools"><button id="btnPrev" class="nav" type="button">‹ 上一景</button><button id="btnNext" class="nav" type="button">下一景 ›</button><button id="btnHome" type="button">入口</button><button id="btnQ" type="button">画质 中</button></div>
 </header>
 <aside class="hud" id="hud">
@@ -211,7 +213,7 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,b
       <h1><span class="t1">山河</span><span class="seal">中国</span></h1>
       <p class="lead">三十二处中国标志性景观，以真实高程与实景照片为蓝本，在浏览器里实时生成。选一处，走进去。</p>
       <div class="cta-row"><button id="btnStart" class="btn primary" type="button">开始巡礼 ›</button><button id="btnRand" class="btn ghost" type="button">随机一景</button></div>
-      <dl class="stats"><div><dt>景观</dt><dd>32</dd></div><div><dt>真实高程</dt><dd>31</dd></div><div><dt>扫描贴图</dt><dd>5</dd></div><div><dt>地理分区</dt><dd>8</dd></div></dl>
+      <dl class="stats"><div><dt>景观</dt><dd>32</dd></div><div><dt>真实高程</dt><dd>32</dd></div><div><dt>卫星影像</dt><dd>31</dd></div><div><dt>扫描贴图</dt><dd>5</dd></div><div><dt>地理分区</dt><dd>8</dd></div></dl>
     </div>
     <div class="hero-strip" id="heroStrip"><button type="button" class="on" data-id="huangshan"><img loading="lazy" src="assets/thumbs/huangshan.jpg" alt="黄山"><span>01 · 黄山</span></button><button type="button" data-id="huangguoshu"><img loading="lazy" src="assets/thumbs/huangguoshu.jpg" alt="黄果树"><span>02 · 黄果树</span></button><button type="button" data-id="zhufeng"><img loading="lazy" src="assets/thumbs/zhufeng.jpg" alt="珠穆朗玛"><span>03 · 珠穆朗玛</span></button><button type="button" data-id="guilin"><img loading="lazy" src="assets/thumbs/guilin.jpg" alt="桂林"><span>04 · 桂林</span></button></div>
   </header>
@@ -251,7 +253,7 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,b
 <button class="pcard" type="button" style="--i:31" data-id="jiayuguan" data-q="嘉峪关 天下第一雄关 甘肃 · 嘉峪关" data-region="甘肃 · 嘉峪关" data-macro="西北"><span class="ph"><img loading="lazy" src="assets/thumbs/jiayuguan.jpg" alt="嘉峪关"></span><span class="ov"></span><span class="top"><em>32</em><i>甘肃 · 嘉峪关</i><u>39.8°N 98.2°E</u></span><span class="tx"><b>嘉峪关</b><small>天下第一雄关</small><span class="pm">天下第一雄关，祁连雪峰在望</span></span><span class="go">进入 ›</span></button>
 </div>
   <div class="empty" id="empty">没有匹配的景观</div>
-  <footer class="pfoot"><span>山河 · 中国 — 标志性景观实时三维漫游</span><span>高程：AWS Terrain Tiles　·　扫描贴图：Poly Haven（CC0）　·　全部画面由程序实时生成</span></footer>
+  <footer class="pfoot"><span>山河 · 中国 — 标志性景观实时三维漫游</span><span>高程：AWS Terrain Tiles　·　地表影像：Sentinel-2 cloudless（EOX，含修改后的 Copernicus Sentinel 数据）　·　扫描贴图：Poly Haven（CC0）</span></footer>
 </section>
 <div class="loader" id="loader">云起</div>
 <div class="toast" id="toast"></div>
@@ -265,6 +267,7 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,b
 <script src="js/core.js"></script>
 <script src="js/texdata.js"></script>
 <script src="js/dem.js"></script>
+<script src="js/sat.js"></script>
 <script src="js/pbr.js"></script>
 <script src="js/glsl.js"></script>
 <script src="js/engine.js"></script>

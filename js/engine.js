@@ -5,7 +5,7 @@
   const QUAD_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
   const QUALITY = {
-    low: { scale: 0.7, dpr: 1.25, cloud: 18, cloudDiv: 3, refl: 0, shadow: 1024, flora: 0.45, res: 256 },
+    low: { scale: 0.85, dpr: 2.0, cloud: 18, cloudDiv: 3, refl: 0, shadow: 1024, flora: 0.45, res: 256 },
     med: { scale: 1.0, dpr: 1.5, cloud: 32, cloudDiv: 2, refl: 0.5, shadow: 2048, flora: 0.8, res: 384 },
     high: { scale: 1.0, dpr: 2.0, cloud: 50, cloudDiv: 2, refl: 0.6, shadow: 4096, flora: 1.0, res: 512 }
   };
@@ -220,11 +220,11 @@
         }`, {
         tScene: { value: null }, tBloom: { value: null }, tRays: { value: null },
         uBloom: { value: 0.05 }, uExposure: { value: 1 }, uContrast: { value: 1.04 }, uSat: { value: 1.08 }, uVignette: { value: 0.3 },
-        uFade: { value: 0 }, uCA: { value: 0.012 }, uTime: U.uTime, uTint: { value: new THREE.Color(1, 1, 1) }, uFadeCol: { value: new THREE.Color(0.92, 0.93, 0.93) },
-        uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uSharp: { value: 0.5 }
+        uFade: { value: 0 }, uCA: { value: 0.004 }, uTime: U.uTime, uTint: { value: new THREE.Color(1, 1, 1) }, uFadeCol: { value: new THREE.Color(0.92, 0.93, 0.93) },
+        uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uSharp: { value: 0.8 }
       });
 
-      this.mFxaa = mk(`uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uGrain, uTime; varying vec2 vUv;
+      this.mFxaa = mk(`uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uGrain, uTime, uPost; varying vec2 vUv;
         float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
         void main(){
           vec2 px = uTexel;
@@ -242,11 +242,13 @@
           vec3 B = A * 0.5 + 0.25 * (texture2D(tSrc, vUv - dir * 0.5).rgb + texture2D(tSrc, vUv + dir * 0.5).rgb);
           float lB = dot(B, L);
           vec3 col = (lB < lMin || lB > lMax) ? A : B;
+          // post-sharpen after the edge blend, so the upscale to the canvas never reads as blur
+          col = max(col + (col - (rgbNW + rgbNE + rgbSW + rgbSE) * 0.25) * uPost, 0.0);
           float g = h12(gl_FragCoord.xy + fract(uTime * 7.13) * 311.0) - 0.5;
           col += g * uGrain * (0.35 + 0.65 * (1.0 - lM));
           col += (h12(gl_FragCoord.xy * 1.37 + 17.0) - 0.5) / 255.0;
           gl_FragColor = vec4(col, 1.0);
-        }`, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uGrain: { value: 0.035 }, uTime: U.uTime });
+        }`, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uGrain: { value: 0.035 }, uPost: { value: 0.45 }, uTime: U.uTime });
 
       this.mDepth = new THREE.ShaderMaterial({
         vertexShader: 'void main(){\n#include <begin_vertex>\n#include <project_vertex>\n}',

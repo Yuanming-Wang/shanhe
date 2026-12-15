@@ -1,6 +1,8 @@
 /* photo-scanned PBR ground sets (embedded in texdata.js) and real elevation grids (dem.js) */
 (function () {
-  const D = SH.texdata || {}, cache = {};
+  const D = SH.texdata || {}, cache = {}; let pending = 0, finished = 0;
+  /* resolves once every scan and mosaic has decoded (or after 12 s), so deterministic captures never show a placeholder */
+  SH.texWait = () => new Promise(res => { const t0 = performance.now(); (function poll() { if (pending === finished || performance.now() - t0 > 12000) res(); else setTimeout(poll, 50); })(); });
   /* a texture is returned at once with a grey placeholder and swaps to the photograph when it has decoded */
   function load(name, kind, done) {
     const key = name + ':' + kind;
@@ -12,7 +14,7 @@
     tex.generateMipmaps = true; tex.anisotropy = 8; tex.needsUpdate = true;
     cache[key] = tex;
     const src = D[name] && D[name][kind];
-    if (src) { const img = new Image(); img.onload = () => { tex.image = img; tex.needsUpdate = true; if (done) done(); }; img.src = src; }
+    if (src) { pending++; const img = new Image(); img.onload = () => { finished++; tex.image = img; tex.needsUpdate = true; if (done) done(); }; img.onerror = () => { finished++; if (done) done(); }; img.src = src; }
     else if (done) done();
     return tex;
   }
@@ -22,7 +24,8 @@
     dunhuang: { gnd: 'coast_sand_01', gs: 1 / 12 }, huoyanshan: { gnd: 'coast_sand_01', gs: 1 / 12 },
     xuexiang: { gnd: 'snow_02', gs: 1 / 7 }, changbaishan: { gnd: 'snow_02', gs: 1 / 7 },
     danxia: { gnd: 'red_laterite_soil_stones' }, zhangye: { gnd: 'red_laterite_soil_stones' }, hukou: { gnd: 'red_laterite_soil_stones' },
-    waitan: { gnd: 'rock_face', gs: 1 / 7, k: 0.03 }
+    waitan: { gnd: 'rock_face', gs: 1 / 7, k: 0.03 },
+    huangshan: { sat: 0.2 }, zhufeng: { sat: 0.3 }, namucuo: { sat: 0.35 }, fanjingshan: { sat: 0.3 }, daocheng: { sat: 0.3 }, changbaishan: { sat: 0.3 }, xuexiang: { sat: 0.3 }
   };
   SH.pbr = { get(id) { return Object.assign({}, def, cfg[id] || {}); }, load, mean(name) { return (D[name] && D[name].m) || 0.5; } };
   /* real elevation in metres relative to the scene centre, bilinear over the stored grid */
@@ -42,5 +45,18 @@
     const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * n + i;
     const h = (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + n] * (1 - u) + a[k + n + 1] * u) * v;
     return (h < c - 400 / s ? 0 : h - c) * s;
+  };
+  /* real satellite colour over the same square as the elevation grid; a neutral placeholder shows until the mosaic has decoded */
+  const sc = {}, noSat = { huangshan: 1 };
+  SH.satTex = function (id) {
+    const s = SH.sat && SH.sat[id]; if (!s || noSat[id]) return null;
+    if (sc[id]) return sc[id];
+    const c = document.createElement('canvas'); c.width = c.height = 2;
+    const g = c.getContext('2d'); g.fillStyle = '#7f7a70'; g.fillRect(0, 0, 2, 2);
+    const tex = new THREE.Texture(c);
+    tex.flipY = false; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
+    const img = new Image(); pending++; img.onload = () => { finished++; tex.image = img; tex.needsUpdate = true; }; img.onerror = () => { finished++; }; img.src = s.d;
+    return sc[id] = tex;
   };
 })();

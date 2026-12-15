@@ -175,7 +175,7 @@
   SH.scn({
     id: 'danxia', name: '丹霞', sub: '红崖', region: '广东 · 韶关', lat: 25.03, lon: 113.74,
     poem: '色如渥丹，灿若明霞', prose: '红色砂砾岩被流水与风切成一座座赤壁丹崖。锦江绕着群峰流过，崖顶的绿树与脚下的红岩，在夕阳里烧成一片霞光。',
-    atmo: A('afternoon', { sun: [211, 20], fog: [0.0001, 0.003, 0, 0.000012], cover: 0.3, rays: 0.6, grade: { contrast: 1.1, sat: 1.2, tint: '#fff0dc' } }),
+    atmo: A('afternoon', { sun: [211, 32], fog: [0.0001, 0.003, 0, 0.000012], cover: 0.3, rays: 0.5, grade: { contrast: 1.1, sat: 1.08, tint: '#fff4e6' } }),
     shadowC: [0, 100, 0], shadowR: 700, drift: 0.7, clear: 3.5, ao: 4,
     path: [[-520, 60, 100, -160, 40, 0, 46], [-300, 14, -12, -60, 40, -10, 46], [-100, 6, -12, 80, 46, -20, 48], [90, 9, 26, 260, 50, -60, 48], [330, 90, -90, 0, 40, 0, 54]],
     build: function* (env) {
@@ -187,13 +187,13 @@
         const stepped = Math.floor(top / 26) * 26 + SH.sstep(0.2, 0.8, (top / 26) % 1) * 26;
         return SH.lerp(-3, 2 + 0.3 * top, wall) + SH.sstep(60, 110, d) * SH.lerp(top, stepped, 0.7);
       };
-      const red = H.rgb('#b04a2a'), dark = H.rgb('#7a3220'), veg = H.rgb('#4a6a30'), sand = H.rgb('#c09a70'), mud = H.rgb('#5a4a3a');
+      const red = H.rgb('#b04a2a'), dark = H.rgb('#7a3220'), veg = H.rgb('#4a6a30'), sand = H.rgb('#c09a70'), mud = H.rgb('#5a4a3a'), pale = H.rgb('#c9a58a');
       yield* W.terrain(env, {
         size: 2400, res: 448, mesh: 384, height, sun: H.sun(env.def.atmo), surf: [0, 1, 0.012, 1.5], shadowSteps: 56,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
           if (h < 0.3) H.set(o, mud, 0.85 + 0.3 * N.vnoise(x * 0.06, z * 0.06));
           else if (h < 3) H.set(o, sand, 0.85 + 0.3 * N.vnoise(x * 0.1, z * 0.1));
-          else { H.lerp3(o, red, dark, SH.sstep(0.3, 0.7, N.fbm(x * 0.006, z * 0.006, 3) * 0.5 + 0.5)); H.lerp3(o, o, veg, SH.sstep(0.45, 0.2, sl) * SH.sstep(0.3, 0.6, N.fbm(x * 0.02, z * 0.02, 2) * 0.5 + 0.5)); const k = 0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; }
+          else { H.lerp3(o, red, dark, SH.sstep(0.3, 0.7, N.fbm(x * 0.006, z * 0.006, 3) * 0.5 + 0.5)); const bd = Math.abs(Math.sin(h * 0.21 + 2.5 * N.fbm(x * 0.004, z * 0.004, 2))); H.lerp3(o, o, pale, SH.sstep(0.82, 0.97, bd) * 0.7); H.lerp3(o, o, veg, SH.sstep(0.5, 0.2, sl) * (0.55 + 0.45 * SH.sstep(0.25, 0.6, N.fbm(x * 0.02, z * 0.02, 2) * 0.5 + 0.5))); const k = 0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; }
           o[3] = SH.sstep(0.25, 0.5, sl); o[4] = 0; o[5] = 0;
         }
       });
@@ -206,8 +206,8 @@
       const b1 = W.boat(env, { len: 7, beam: 1.7, awning: '#6a5a34', lamp: '#ff8a3a' });
       env.onUpdate(t => { const x = -380 + ((t * 1.4) % 300); b1.position.set(x, 0.03 * Math.sin(t * 1.2), zc(x) + 6); b1.rotation.y = Math.atan2(zc(x + 5) - zc(x - 5), 10); });
       W.scatter(env, {
-        geo: fl.broadleaf(5, '#3f6b2c'), count: 2200, bounds: [-1100, -1100, 1100, 1100], cells: 10, seed: 242,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 3 || H.slope(Hf, x, z, 4) > 0.9) return null; return [x, h - 0.4, z, 8 + r() * 9, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
+        geo: fl.broadleaf(5, '#3f6b2c'), count: 4200, bounds: [-1100, -1100, 1100, 1100], cells: 12, seed: 242,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 3 || H.slope(Hf, x, z, 4) > 1.15) return null; return [x, h - 0.4, z, 10 + r() * 11, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
       });
       W.scatter(env, {
         geo: fl.bamboo(), count: 300, bounds: [-600, -200, 600, 200], cells: 8, seed: 243, mat: { sway: 0.07, trans: 0.5 },

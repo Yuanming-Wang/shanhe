@@ -188,7 +188,7 @@
   SH.scn({
     id: 'huangshan', name: '黄山', sub: '云海', region: '安徽 · 黄山', lat: 30.13, lon: 118.17,
     poem: '五岳归来不看山，黄山归来不看岳', prose: '奇松破石而生，怪石立于云端。清晨的云海漫过千峰，朝阳把第一道金边镶在花岗岩的脊线上。',
-    atmo: A('dawn', { sun: [100, 8], fog: [0.00008, 0.0025, 300, 0.00001], cover: 0.85, rays: 0.85, grade: { contrast: 1.08, sat: 1.1, tint: '#fff6ea' } }),
+    atmo: A('morning', { sun: [105, 32], fog: [0.00008, 0.0025, 300, 0.00001], cover: 0.5, rays: 0.5, grade: { contrast: 1.08, sat: 1.0, tint: '#f6f8fa' } }),
     shadowC: [0, 400, 0], shadowR: 1300, drift: 1.3, clear: 16, ao: 5, aoK: 0.8,
     path: [[-1100, 720, 700, -200, 560, -100, 44], [-600, 770, 820, 0, 600, 0, 42], [-120, 810, 760, 150, 640, -150, 44], [420, 770, 420, 150, 660, -200, 46], [800, 710, -60, 100, 640, -300, 50]],
     build: function* (env) {
@@ -220,12 +220,12 @@
       H.ribbon(K, Hf, [[pk[0], pk[1]], [pk[0] - 110, pk[1] + 90], [pk[0] - 250, pk[1] + 170], [pk[0] - 420, pk[1] + 300]], { w: 3, h: 0.5, col: '#9a968c', lift: 0.25, step: 4, rail: true });
       K.rock({ x: pk[0] + 14, y: pk[2] + 2, z: pk[1] + 6, r: 7, sx: 1, sy: 1.5, sz: 0.8, seed: 3, col: '#8a857c', rough: 0.4 });
       W.scatter(env, {
-        geo: fl.pine(), count: 1500, bounds: [-1500, -1500, 1500, 1500], cells: 10, seed: 31,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 330 || h > 900 || H.slope(Hf, x, z, 4) > 1.3) return null; return [x, h - 0.5, z, 9 + r() * 9, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
+        geo: fl.pine(), count: 4200, bounds: [-1500, -1500, 1500, 1500], cells: 12, seed: 31,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 330 || h > 900 || H.slope(Hf, x, z, 4) > 1.8) return null; return [x, h - 0.5, z, 10 + r() * 11, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
       });
       W.scatter(env, {
-        geo: fl.bush(4, '#3c5a2c'), count: 1800, bounds: [-1500, -1500, 1500, 1500], cells: 10, seed: 32, cast: false,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 330 || h > 880 || H.slope(Hf, x, z, 4) > 1.5) return null; return [x, h - 0.4, z, 3 + r() * 4, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
+        geo: fl.bush(4, '#3c5a2c'), count: 3600, bounds: [-1500, -1500, 1500, 1500], cells: 12, seed: 32, cast: false,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 330 || h > 880 || H.slope(Hf, x, z, 4) > 2.0) return null; return [x, h - 0.4, z, 3 + r() * 4, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
       });
       W.birds(env, { count: 18, center: [0, 800, 0], radius: 600, height: 160, speed: 0.05, size: 4 });
     }

@@ -288,7 +288,7 @@
     void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vN = normal; vCol = aCol; vMisc = aMisc; vExt = aExt; gl_Position = projectionMatrix * viewMatrix * wp; }`;
   const TERR_FS = G.head + G.noise + G.atmo + `
     varying vec3 vW, vN, vCol; varying vec4 vMisc; varying float vExt;
-    uniform vec4 uSurf, uSurf2; uniform float uTerrSpec; uniform sampler2D tRockD, tRockN, tGndD, tGndN; uniform vec4 uPbr; uniform vec2 uTexMean;
+    uniform vec4 uSurf, uSurf2; uniform float uTerrSpec; uniform sampler2D tRockD, tRockN, tGndD, tGndN; uniform vec4 uPbr; uniform vec2 uTexMean; uniform sampler2D tSat; uniform vec4 uSat, uSatC; uniform float uRockSat;
     void main(){
       if (uClip.x > 0.5 && vW.y < uClip.y) discard;
       vec3 V = cameraPosition - vW; float dist = length(V);
@@ -343,6 +343,7 @@
       }
       if (snow > 0.01) alb *= 1.0 + snow * 0.25 * (n1 - 0.3);
       /* mid-range relief: three octaves of world-space bumps, each one fading out before it can alias */
+      vec3 dnF = vec3(0.0);
       {
         float fp = dist * uPx;
         float a1 = clamp(1.0 - fp * 0.32, 0.0, 1.0), a2 = clamp(1.0 - fp * 1.2, 0.0, 1.0), a3 = clamp(1.0 - fp * 4.5, 0.0, 1.0);
@@ -351,6 +352,15 @@
                 + vec3(m2 - vnoise((p + vec2(0.6, 0.0)) * 0.17 + 5.1), 0.0, m2 - vnoise((p + vec2(0.0, 0.6)) * 0.17 + 5.1)) * (0.9 / 0.6) * a2
                 + vec3(m3 - vnoise((p + vec2(0.16, 0.0)) * 0.65 + 1.9), 0.0, m3 - vnoise((p + vec2(0.0, 0.16)) * 0.65 + 1.9)) * (0.3 / 0.16) * a3;
         float k2 = (1.0 - 0.65 * step(0.001, vExt)) * (1.0 - 0.5 * snow);
+        /* far-range relief: ridges and gullies of 90-240 m, so distant slopes keep crisp light-and-shadow structure */
+        float a0 = clamp(1.0 - fp * 0.05, 0.0, 1.0), a00 = clamp(1.0 - fp * 0.018, 0.0, 1.0), kf = k2 * (1.0 - 0.8 * vExt);
+        if (kf > 0.0) {
+          float m0 = vnoise(p * 0.011 + 2.7), m00 = vnoise(p * 0.0042 + 8.3);
+          dnF += (vec3(m0 - vnoise((p + vec2(5.0, 0.0)) * 0.011 + 2.7), 0.0, m0 - vnoise((p + vec2(0.0, 5.0)) * 0.011 + 2.7)) * (6.0 / 5.0) * a0
+                + vec3(m00 - vnoise((p + vec2(12.0, 0.0)) * 0.0042 + 8.3), 0.0, m00 - vnoise((p + vec2(0.0, 12.0)) * 0.0042 + 8.3)) * (9.0 / 12.0) * a00) * kf * 1.8;
+          float gul = 1.0 - smoothstep(0.0, 0.22, abs(m0 - 0.5) * 2.0);
+          alb *= 1.0 + ((m0 - 0.5) * 0.26 * a0 + (m00 - 0.5) * 0.18 * a00 - gul * 0.28 * a0) * kf;
+        }
         dn += d2 * k2;
         alb *= 1.0 + ((m1 - 0.5) * 0.16 * a1 + (m2 - 0.5) * 0.12 * a2 + (m3 - 0.5) * 0.08 * a3) * k2;
         /* close-range grain: two more octaves that only exist while a pixel is smaller than the feature */
@@ -370,6 +380,7 @@
       float flat_ = smoothstep(0.55, 0.95, N.y);
       float shore = smoothstep(uWaterY + 1.1, uWaterY + 0.05, vW.y) * step(-1e5, uWaterY);
       alb *= 1.0 - 0.3 * uWet - 0.3 * shore;
+      vec3 satDet = vec3(1.0);
       if (uPbr.x > 0.5) {
         /* photo-scanned detail: triplanar rock on steep faces, tiled ground on flats, two scales each so the repeat never shows */
         float near = 1.0 / (1.0 + dist * 0.0035);
@@ -384,11 +395,33 @@
         float rw = clamp(max(rock, steep), 0.0, 1.0) * (1.0 - vExt) * (1.0 - snow * 0.6);
         float gw = (1.0 - rw) * (1.0 - vExt);
         vec3 det = mix(gd / max(uTexMean.y, 0.05), rd / max(uTexMean.x, 0.05), rw);
+        /* granite and gneiss scenes keep the scan's grain but not its warm cast */
+        det = mix(vec3(dot(det, vec3(0.3, 0.55, 0.15))), det, uRockSat);
+        /* a third, much finer octave close to the camera keeps the scans crisp instead of magnified */
+        float nf = 1.0 - smoothstep(30.0, 240.0, dist);
+        if (nf > 0.0) {
+          vec3 g2 = texture2D(tGndD, p * uPbr.z * 4.7 + 0.13).rgb / max(uTexMean.y, 0.05);
+          vec3 r2 = texture2D(tRockD, (bw.y > 0.5 ? vW.xz : vW.zy) * uPbr.y * 3.9 + 0.21).rgb / max(uTexMean.x, 0.05);
+          det *= mix(vec3(1.0), clamp(mix(g2, r2, rw), 0.55, 1.8), nf * 0.6);
+        }
         det = mix(vec3(1.0), det, 1.45);
         alb *= mix(vec3(1.0), clamp(det, 0.22, 2.4), 0.92 * mix(gw, 1.0, rw));
-        dn += (vec3(gn.x, 0.0, gn.y) * gw + rn * rw) * uPbr.w * 2.3 * near;
+        satDet = clamp(det, 0.22, 2.4);
+        dn += (vec3(gn.x, 0.0, gn.y) * gw + rn * rw) * uPbr.w * 2.3 * mix(1.0 / (1.0 + dist * 0.0009), 1.0, near);
       }
-      N = normalize(N + dn * fade);
+      if (uSat.w > 0.5) {
+        /* real land cover (Sentinel-2 cloudless) wherever the real elevation shapes the land; the scans still supply the fine detail */
+        vec2 satUv = (vW.xz - uSat.xy) * uSat.z + 0.5;
+        float satR = length(vW.xz - uSatC.xy) * uSatC.z;
+        if (satUv.x > 0.004 && satUv.x < 0.996 && satUv.y > 0.004 && satUv.y < 0.996 && satR > 0.4) {
+          vec3 satC = texture2D(tSat, satUv).rgb; satC = satC * satC * (0.6 + 0.4 * satC);
+          float satL = dot(satC, vec3(0.3, 0.55, 0.15));
+          float satWet = smoothstep(0.015, 0.05, satC.b - max(satC.r, satC.g * 0.9)) * (1.0 - smoothstep(0.10, 0.22, satL));
+          float satW = smoothstep(0.4, 0.8, satR) * smoothstep(140.0, 520.0, dist) * (1.0 - satWet) * 0.85;
+          alb = mix(alb, alb * 0.25 + satC * 1.15 * mix(vec3(1.0), satDet, 0.45), satW);
+        }
+      }
+      N = normalize(N + dn * fade + dnF);
       float sh = min(vMisc.x, shadowAt(vW, N));
       float sp = snow * 0.14 * step(0.6, n1);
       float spec = uTerrSpec + sp + (0.3 * uWet + 0.55 * shore) * flat_ * (0.6 + 0.4 * n1);
@@ -514,7 +547,9 @@
       pu.value.set(0, pc.rs, pc.gs, pc.ns); tm.value.set(SH.pbr.mean(pc.rock), SH.pbr.mean(pc.gnd));
       tr = SH.pbr.load(pc.rock, 'd', tick); trn = SH.pbr.load(pc.rock, 'n', tick); tg = SH.pbr.load(pc.gnd, 'd', tick); tgn = SH.pbr.load(pc.gnd, 'n', tick);
     }
-    const mat = SH.mat(TERR_VS, TERR_FS, { uSurf: { value: new THREE.Vector4(s[0], s[1], s[2], s[3]) }, uSurf2: { value: new THREE.Vector4(s2[0], s2[1], s2[2], s2[3]) }, uTerrSpec: { value: o.spec || 0 }, tRockD: { value: tr }, tRockN: { value: trn }, tGndD: { value: tg }, tGndN: { value: tgn }, uPbr: pu, uTexMean: tm });
+    const sd = SH.sat && SH.sat[id], st = sd && SH.satTex ? SH.satTex(id) : null;
+    const su = sd ? new THREE.Vector4(sd.cx, sd.cz, 1 / sd.size, st ? 1 : 0) : new THREE.Vector4(0, 0, 1, 0), suc = new THREE.Vector4(cx, cz, 1 / half, 0);
+    const mat = SH.mat(TERR_VS, TERR_FS, { uSurf: { value: new THREE.Vector4(s[0], s[1], s[2], s[3]) }, uSurf2: { value: new THREE.Vector4(s2[0], s2[1], s2[2], s2[3]) }, uTerrSpec: { value: o.spec || 0 }, tRockD: { value: tr }, tRockN: { value: trn }, tGndD: { value: tg }, tGndN: { value: tgn }, uPbr: pu, uTexMean: tm, uRockSat: { value: pc && pc.sat != null ? pc.sat : 1 }, tSat: { value: st }, uSat: { value: su }, uSatC: { value: suc } });
     const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false;
     env.add(mesh, 0); mesh.layers.enable(4);
     env.terrainMesh = mesh;
