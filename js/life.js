@@ -215,7 +215,7 @@
     #ifdef USE_INSTANCING
     attribute float aI;
     #endif
-    varying vec3 vW, vN, vCol; varying float vShade;
+    varying vec3 vW, vN, vCol; varying float vShade; varying vec4 vMat; varying vec2 vUv;
     uniform float uSway;
     void main(){
       #ifdef USE_INSTANCING
@@ -229,7 +229,7 @@
       float sw = (sin(uTime * 1.1 + ph) * 0.6 + sin(uTime * 2.7 + ph * 2.9) * 0.4) * uWind.z;
       float gust = 0.6 + 0.4 * sin(uTime * 0.31 + ph * 0.13);
       wp.xz += uWind.xy * sw * gust * aMat.y * uSway * sc;
-      vW = wp.xyz; vN = n;
+      vW = wp.xyz; vN = n; vMat = aMat; vUv = uv;
       #ifdef USE_INSTANCING_COLOR
         vCol = aCol * instanceColor;
       #else
@@ -243,14 +243,20 @@
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`;
   const FLORA_FS = G.head + G.noise + G.atmo + `
-    varying vec3 vW, vN, vCol; varying float vShade;
-    uniform float uTrans;
+    varying vec3 vW, vN, vCol; varying float vShade; varying vec4 vMat; varying vec2 vUv;
+    uniform float uTrans; uniform sampler2D uLeaf;
     void main(){
       if (uClip.x > 0.5 && vW.y < uClip.y) discard;
-      vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
+      vec3 N = normalize(vN); if (!gl_FrontFacing && vMat.z < 0.5) N = -N;
       vec3 V = normalize(cameraPosition - vW);
       float fn = vnoise(vW.xz * 2.3 + vW.y * 1.7), fn2 = vnoise(vW.xz * 9.0 + vW.y * 6.0);
       vec3 alb = vCol * (0.7 + 0.42 * fn + 0.2 * (fn2 - 0.5));
+      if (vMat.z > 0.5) {
+        /* leaf cards: alpha-tested atlas, coverage is boosted with distance so far crowns do not thin out */
+        vec4 t = texture2D(uLeaf, vUv);
+        if (t.a * (1.0 + length(cameraPosition - vW) * 0.012) < 0.5) discard;
+        alb = vCol * (t.rgb / max(t.a, 0.05)) * (0.92 + 0.3 * fn);
+      }
       float sn = uSnow * smoothstep(0.3, 0.7, N.y + (fn2 - 0.5) * 0.3);
       alb = mix(alb, vec3(0.84, 0.89, 0.95), sn * 0.9);
       float ndl = dot(N, uSunDir);
@@ -268,7 +274,7 @@
     o = o || {};
     const key = (o.sway ?? 0.03) + '|' + (o.trans ?? 0.3);
     const cache = env._fm || (env._fm = {});
-    if (!cache[key]) cache[key] = SH.mat(FLORA_VS, FLORA_FS, { uSway: { value: o.sway ?? 0.03 }, uTrans: { value: o.trans ?? 0.3 } }, { side: THREE.DoubleSide });
+    if (!cache[key]) { cache[key] = SH.mat(FLORA_VS, FLORA_FS, { uSway: { value: o.sway ?? 0.03 }, uTrans: { value: o.trans ?? 0.3 }, uLeaf: { value: SH.leafTex } }, { side: THREE.DoubleSide }); cache[key].userData.leaf = true; }
     return cache[key];
   }
   SH.floraMat = floraMat;

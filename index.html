@@ -9,8 +9,9 @@
 *{box-sizing:border-box}
 html{scroll-behavior:auto;background:#0c1416}
 body{margin:0;color:var(--paper);font-family:var(--hei);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.is-portal{overflow:hidden}
 #gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;background:#0c1416}
-#scroll{position:relative;width:1px;pointer-events:none}
+#scroll{position:relative;width:1px;pointer-events:none;height:320vh}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .top{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3.2vw,44px);pointer-events:none}
 .brand{display:flex;align-items:center;gap:12px;pointer-events:auto;text-shadow:0 1px 14px rgba(0,0,0,.6)}
@@ -20,6 +21,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tools{display:flex;gap:10px;pointer-events:auto}
 .tools button{font-size:12px;letter-spacing:.2em;padding:8px 14px;border:1px solid rgba(232,241,241,.34);border-radius:20px;background:rgba(12,20,22,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .25s,border-color .25s}
 .tools button:hover{background:rgba(12,20,22,.55);border-color:rgba(232,241,241,.7)}
+.tools button[disabled]{opacity:.35;cursor:default}
 .hud{--a:0;position:fixed;z-index:15;left:clamp(18px,4.2vw,68px);bottom:clamp(26px,7vh,84px);max-width:min(520px,78vw);opacity:var(--a);pointer-events:none;text-shadow:0 1px 18px rgba(0,0,0,.62),0 0 2px rgba(0,0,0,.5)}
 .hud::before{content:"";position:absolute;left:-60px;right:-80px;top:-50px;bottom:-70px;background:radial-gradient(ellipse at 30% 60%,rgba(6,12,14,.5),rgba(6,12,14,0) 68%);z-index:-1}
 .hud .no{font-size:12px;letter-spacing:.34em;color:var(--amber);margin-bottom:10px}
@@ -29,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hud .meta{margin-top:12px;font-size:12px;letter-spacing:.26em;opacity:.82}
 .hud .poem{margin:18px 0 0;font-family:var(--kai);font-size:clamp(18px,2vw,25px);letter-spacing:.18em;line-height:1.6}
 .hud .prose{margin:10px 0 0;font-size:13.5px;line-height:1.9;letter-spacing:.06em;opacity:.84;max-width:30em}
-.dots{position:fixed;z-index:16;right:clamp(12px,2.2vw,30px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px}
+.dots{position:fixed;z-index:16;right:clamp(12px,2.2vw,30px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px}
 .dot{position:relative;padding:3px;display:flex;align-items:center;justify-content:flex-end}
 .dot i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(232,241,241,.5);box-shadow:0 0 6px rgba(0,0,0,.5);transition:transform .3s,background .3s}
 .dot.on i{background:var(--amber);transform:scale(1.7)}
@@ -37,28 +39,43 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .dot:hover span{opacity:1;transform:none}
 .bar{position:fixed;z-index:20;left:0;right:0;bottom:0;height:2px;background:rgba(232,241,241,.12)}
 .bar b{display:block;height:100%;background:linear-gradient(90deg,var(--verm),var(--amber));transform-origin:0 50%;transform:scaleX(0)}
-.intro{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(8,14,16,.5),rgba(8,14,16,.12) 60%,rgba(8,14,16,.42));text-shadow:0 2px 30px rgba(0,0,0,.7)}
-.intro h1{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(72px,15vw,200px);letter-spacing:.3em;padding-left:.3em;line-height:1}
-.intro h1 em{font-style:normal;color:var(--verm);font-size:.36em;vertical-align:.9em;margin-left:-.2em;letter-spacing:0}
-.intro p{margin:22px 0 0;font-size:clamp(13px,1.4vw,17px);letter-spacing:.6em;padding-left:.6em;opacity:.92}
-.intro .hint{position:absolute;bottom:7vh;font-size:12px;letter-spacing:.4em;opacity:.8;animation:bob 2.4s ease-in-out infinite}
-.intro .hint::after{content:"";display:block;width:1px;height:38px;margin:12px auto 0;background:linear-gradient(var(--paper),transparent)}
-@keyframes bob{50%{transform:translateY(8px)}}
-.outro{position:fixed;inset:0;z-index:14;opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(8,14,16,.72);text-shadow:0 2px 24px rgba(0,0,0,.7)}
-.outro h3{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(44px,8vw,96px);letter-spacing:.3em;padding-left:.3em}
-.outro p{margin:20px 0 0;font-size:13px;letter-spacing:.5em;opacity:.8}
-.index{position:fixed;inset:0;z-index:30;background:rgba(8,14,16,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;overflow:auto;padding:96px clamp(18px,5vw,80px) 60px}
-.index.on{opacity:1;visibility:visible}
-.index h4{margin:0 0 6px;font-family:var(--kai);font-weight:400;font-size:34px;letter-spacing:.3em}
-.index .lead{font-size:12px;letter-spacing:.3em;opacity:.65;margin-bottom:26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
-.card{text-align:left;padding:14px 14px 12px;border:1px solid rgba(232,241,241,.16);border-radius:6px;background:rgba(232,241,241,.03);transition:background .25s,border-color .25s,transform .25s;display:flex;flex-direction:column;gap:3px}
-.card:hover{background:rgba(232,241,241,.1);border-color:rgba(255,180,84,.6);transform:translateY(-2px)}
-.card em{font-style:normal;font-size:11px;letter-spacing:.2em;color:var(--amber)}
-.card b{font-family:var(--kai);font-weight:400;font-size:24px;letter-spacing:.16em}
-.card small{font-size:12px;letter-spacing:.24em;opacity:.75}
-.card u{text-decoration:none;font-size:11px;letter-spacing:.12em;opacity:.5;margin-top:4px}
-#indexClose{position:absolute;top:24px;right:clamp(18px,3.2vw,44px);font-size:12px;letter-spacing:.2em;padding:8px 14px;border:1px solid rgba(232,241,241,.34);border-radius:20px}
+/* scene-mode-only chrome */
+body.is-portal .hud,body.is-portal .dots,body.is-portal .bar,body.is-portal .tools .nav,body.is-portal .brand small{display:none}
+.cta{position:fixed;z-index:18;left:50%;bottom:9vh;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;font-size:13px;letter-spacing:.3em;padding:13px 26px;border-radius:26px;border:1px solid rgba(232,241,241,.5);background:rgba(12,20,22,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.cta.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.cta:hover{background:rgba(194,58,43,.7);border-color:transparent}
+.scrollhint{position:fixed;z-index:17;left:50%;bottom:3.4vh;transform:translateX(-50%);font-size:11px;letter-spacing:.4em;opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.scrollhint.on{opacity:.8}
+/* portal */
+.portal{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(180deg,rgba(8,14,16,.86),rgba(8,14,16,.74) 30%,rgba(8,14,16,.9));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;padding:clamp(28px,5vh,64px) clamp(18px,5vw,84px) 70px}
+.portal.on{opacity:1;visibility:visible}
+.portal header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+.portal h1{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(48px,7.4vw,104px);letter-spacing:.24em;line-height:1}
+.portal h1 em{font-style:normal;color:var(--verm);font-size:.34em;vertical-align:.9em;margin-left:-.1em;letter-spacing:.1em}
+.portal .lead{margin:12px 0 0;font-size:13px;letter-spacing:.42em;opacity:.72}
+.portal .count{font-size:12px;letter-spacing:.3em;opacity:.6;text-align:right;line-height:2}
+.portal .count b{font-family:var(--kai);font-weight:400;font-size:34px;letter-spacing:.1em;color:var(--amber);margin-right:.3em}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:22px;position:sticky;top:0;z-index:2;padding:12px 0;background:linear-gradient(180deg,rgba(8,14,16,.92),rgba(8,14,16,.72))}
+.chip{font-size:12px;letter-spacing:.24em;padding:8px 15px;border-radius:20px;border:1px solid rgba(232,241,241,.22);transition:all .2s}
+.chip:hover{border-color:rgba(232,241,241,.6)}
+.chip.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.search{margin-left:auto;font:inherit;font-size:13px;letter-spacing:.12em;color:var(--paper);background:rgba(232,241,241,.06);border:1px solid rgba(232,241,241,.22);border-radius:20px;padding:8px 16px;width:min(240px,60vw);outline:none}
+.search::placeholder{color:rgba(232,241,241,.45)}
+.search:focus{border-color:var(--amber)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pcard{position:relative;text-align:left;padding:0;border-radius:8px;overflow:hidden;background:#111a1c;border:1px solid rgba(232,241,241,.12);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .35s;display:flex;flex-direction:column}
+.pcard:hover{transform:translateY(-5px);border-color:rgba(255,180,84,.7);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.pcard .ph{display:block;aspect-ratio:16/9;overflow:hidden;background:#182326}
+.pcard img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pcard:hover img{transform:scale(1.06)}
+.pcard .tx{padding:12px 14px 13px;display:flex;flex-direction:column;gap:3px}
+.pcard em{font-style:normal;font-size:11px;letter-spacing:.24em;color:var(--amber)}
+.pcard b{font-family:var(--kai);font-weight:400;font-size:25px;letter-spacing:.16em}
+.pcard small{font-size:12px;letter-spacing:.2em;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard u{text-decoration:none;font-size:11px;letter-spacing:.14em;opacity:.45;margin-top:3px}
+.pcard.hide{display:none}
+.empty{display:none;padding:60px 0;text-align:center;font-size:13px;letter-spacing:.3em;opacity:.6}
+.empty.on{display:block}
 .loader{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--kai);font-size:22px;letter-spacing:.5em;color:#1a2426;opacity:0;transition:opacity .2s;pointer-events:none}
 .loader.on{opacity:.85}
 .toast{position:fixed;z-index:40;left:50%;bottom:34px;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;padding:9px 18px;border-radius:20px;background:rgba(12,20,22,.7);opacity:0;transition:opacity .4s;pointer-events:none}
@@ -66,15 +83,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nogl{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;letter-spacing:.1em;background:#0c1416}
 body.nogl .nogl{display:flex}
 body.shot{overflow:hidden}
-body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .intro,body.shot .outro,body.shot .index,body.shot .loader,body.shot .toast{display:none}
-@media (max-width:760px){.brand small,.hud .prose{display:none}.dots{gap:6px}.dot i{width:5px;height:5px}}
+body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,body.shot .loader,body.shot .toast,body.shot .cta,body.shot .scrollhint{display:none}
+@media (max-width:760px){.brand small,.hud .prose{display:none}.dots{gap:5px}.dot i{width:5px;height:5px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pcard b{font-size:20px}}
 </style>
 </head>
-<body>
+<body class="is-portal">
 <canvas id="gl" aria-label="山河中国实时三维场景"></canvas>
 <header class="top">
-  <div class="brand"><span class="seal">山</span><b>山河</b><small>中国标志性景观 · 实时三维</small></div>
-  <div class="tools"><button id="btnQ" type="button">画质 中</button><button id="btnIndex" type="button" aria-expanded="false">目录</button></div>
+  <div class="brand" id="brand" role="button" tabindex="0" title="返回入口"><span class="seal">山</span><b>山河</b><small>中国标志性景观 · 实时三维</small></div>
+  <div class="tools"><button id="btnPrev" class="nav" type="button">‹ 上一景</button><button id="btnNext" class="nav" type="button">下一景 ›</button><button id="btnHome" type="button">入口</button><button id="btnQ" type="button">画质 中</button></div>
 </header>
 <aside class="hud" id="hud">
   <div class="no"><span id="no">01</span> <i>/ <span id="total">00</span></i></div>
@@ -85,21 +102,17 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .intro,bo
 </aside>
 <nav class="dots" id="dots" aria-label="场景导航"></nav>
 <div class="bar"><b id="bar"></b></div>
-<section class="intro" id="intro">
-  <h1>山河<em>中国</em></h1>
-  <p>从江南烟雨到珠峰金顶 · 实时三维漫游</p>
-  <div class="hint">向下滚动</div>
+<button class="cta" id="cta" type="button"></button>
+<div class="scrollhint" id="scrollhint">向下滚动 · 推进镜头</div>
+<section class="portal on" id="portal">
+  <header>
+    <div><h1>山河<em>中国</em></h1><p class="lead">选择一处景观 · 进入实时三维漫游</p></div>
+    <div class="count"><b id="count">00</b>处标志性景观<br>全部由程序实时生成</div>
+  </header>
+  <div class="filters" id="filters"><input class="search" id="search" type="search" placeholder="搜索景观 / 省份 / 区域" aria-label="搜索景观"></div>
+  <div class="pgrid" id="pgrid"></div>
+  <div class="empty" id="empty">没有匹配的景观</div>
 </section>
-<section class="outro" id="outro">
-  <h3>山河未央</h3>
-  <p>四十余景 · 皆为程序实时生成</p>
-</section>
-<div class="index" id="index">
-  <button id="indexClose" type="button">关闭</button>
-  <h4>山河目录</h4>
-  <div class="lead">点击直达 · 滚动浏览</div>
-  <div class="grid" id="grid"></div>
-</div>
 <div class="loader" id="loader">云起</div>
 <div class="toast" id="toast"></div>
 <div class="nogl" id="nogl"></div>
@@ -110,6 +123,7 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .intro,bo
 <script src="js/engine.js"></script>
 <script src="js/world.js"></script>
 <script src="js/life.js"></script>
+<script src="js/flora2.js"></script>
 <script src="js/kit.js"></script>
 <script src="js/scenes-a.js"></script>
 <script src="js/scenes-b.js"></script>

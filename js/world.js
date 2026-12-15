@@ -9,7 +9,7 @@
   SH.makeEnv = function (inst) {
     return {
       inst, scene: inst.scene, def: inst.def, q: inst.engine.q,
-      add(obj, layer) { obj.layers.set(layer || 0); inst.scene.add(obj); return obj; },
+      add(obj, layer) { const cast = obj.layers.isEnabled(4); obj.layers.set(layer || 0); if (cast) obj.layers.enable(4); inst.scene.add(obj); return obj; },
       onUpdate(fn) { inst.updaters.push(fn); },
       onEnter(fn) { const prev = inst.onEnter; inst.onEnter = () => { if (prev) prev(); fn(); }; },
       onFinal(fn) { inst.finals.push(fn); },
@@ -353,6 +353,18 @@
         float k2 = (1.0 - 0.65 * step(0.001, vExt)) * (1.0 - 0.5 * snow);
         dn += d2 * k2;
         alb *= 1.0 + ((m1 - 0.5) * 0.16 * a1 + (m2 - 0.5) * 0.12 * a2 + (m3 - 0.5) * 0.08 * a3) * k2;
+        /* close-range grain: two more octaves that only exist while a pixel is smaller than the feature */
+        float a4 = clamp(1.0 - fp * 11.0, 0.0, 1.0), a5 = clamp(1.0 - fp * 34.0, 0.0, 1.0);
+        if (a4 > 0.0) {
+          float m4 = vnoise(p * 2.6 + 7.3);
+          dn += vec3(m4 - vnoise(p * 2.6 + vec2(0.06, 0.0) + 7.3), 0.0, m4 - vnoise(p * 2.6 + vec2(0.0, 0.06) + 7.3)) * (0.045 / 0.06) * a4 * k2;
+          alb *= 1.0 + (m4 - 0.5) * 0.22 * a4 * k2;
+          if (a5 > 0.0) {
+            float m5 = vnoise(p * 9.5 + 2.9);
+            dn += vec3(m5 - vnoise(p * 9.5 + vec2(0.02, 0.0) + 2.9), 0.0, m5 - vnoise(p * 9.5 + vec2(0.0, 0.02) + 2.9)) * (0.012 / 0.02) * a5 * k2;
+            alb *= 1.0 + (m5 - 0.5) * 0.18 * a5 * k2;
+          }
+        }
       }
       /* wetness: rain darkening plus a glossy band along the water line */
       float flat_ = smoothstep(0.55, 0.95, N.y);
@@ -384,8 +396,18 @@
     const hm = new Float32Array(N * N), hf = o.height;
     for (let j = 0; j < N; j++) {
       const z = cz - half + j * cell;
-      for (let i = 0; i < N; i++) hm[j * N + i] = hf(cx - half + i * cell, z);
+      for (let i = 0; i < N; i++) {
+        /* 2x2 supersampling: the grid is coarse, so raw point samples of the height function alias into needle peaks */
+        const x = cx - half + i * cell, q4 = cell * 0.25;
+        hm[j * N + i] = 0.25 * (hf(x - q4, z - q4) + hf(x + q4, z - q4) + hf(x - q4, z + q4) + hf(x + q4, z + q4));
+      }
       if ((j & 7) === 7) yield;
+    }
+    /* one binomial pass removes the single-cell needles a coarse grid cannot represent */
+    {
+      const t = new Float32Array(N * N);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = hm[j * N + Math.max(i - 1, 0)], b = hm[j * N + i], c = hm[j * N + Math.min(i + 1, res)]; t[j * N + i] = 0.25 * a + 0.5 * b + 0.25 * c; }
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = t[Math.max(j - 1, 0) * N + i], b = t[j * N + i], c = t[Math.min(j + 1, res) * N + i]; hm[j * N + i] = 0.25 * a + 0.5 * b + 0.25 * c; }
     }
     const H = (x, z) => {
       let fx = (x - cx + half) / cell, fz = (z - cz + half) / cell;
@@ -431,7 +453,7 @@
       const b = j / M * 2 - 1, wz = b * (1 - warp) + b * b * b * warp;
       for (let i = 0; i < V; i++) {
         const a = i / M * 2 - 1, wx = a * (1 - warp) + a * a * a * warp;
-        const x = cx + wx * half, z = cz + wz * half, h = hf(x, z), k = j * V + i;
+        const x = cx + wx * half, z = cz + wz * half, h = H(x, z), k = j * V + i;
         pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
         let nx = H(x - e, z) - H(x + e, z), nz = H(x, z - e) - H(x, z + e), ny = 2 * e; const l = Math.hypot(nx, ny, nz);
         nx /= l; ny /= l; nz /= l;

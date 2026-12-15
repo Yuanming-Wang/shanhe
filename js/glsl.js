@@ -25,6 +25,7 @@
     uShadowMap: { value: null },
     uShadowMatrix: { value: new THREE.Matrix4() },
     uShadowParams: { value: new THREE.Vector4(1 / 2048, 0.0008, 1, 0) },
+    uShadowInfo: { value: new THREE.Vector2(1, 1) },
     tSceneDepth: { value: null },
     uScreen: { value: new THREE.Vector4(1, 1, 1, 1) },
     uNearFar: { value: new THREE.Vector2(1, 1000) },
@@ -43,6 +44,7 @@ uniform vec4 uWind;
 uniform sampler2D uShadowMap;
 uniform mat4 uShadowMatrix;
 uniform vec4 uShadowParams;
+uniform vec2 uShadowInfo;
 uniform float uWaterY, uPx, uSkyK;
 `;
 
@@ -103,9 +105,10 @@ float shadowAt(vec3 wpos, vec3 N){
   if (uShadowParams.w < .5) return 1.0;
   float ndl = clamp(dot(N, uSunDir), 0.0, 1.0);
   float k = 1.0 - ndl;
-  vec3 sc = (uShadowMatrix * vec4(wpos + N * (0.5 + 2.6 * k * k), 1.0)).xyz;
+  /* offsets in metres: a little over one shadow texel along the normal, plus a depth bias scaled to the map range */
+  vec3 sc = (uShadowMatrix * vec4(wpos + N * (uShadowInfo.x * (1.3 + 2.4 * k)), 1.0)).xyz;
   if (sc.x < 0.002 || sc.x > 0.998 || sc.y < 0.002 || sc.y > 0.998 || sc.z > 1.0) return 1.0;
-  float s = 0.0, tx = uShadowParams.x, z = sc.z - uShadowParams.y - 0.0016 * k * k;
+  float s = 0.0, tx = uShadowParams.x, z = sc.z - (0.05 + 0.45 * k * k) * uShadowInfo.x / uShadowInfo.y;
   for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
     s += step(z, textureLod(uShadowMap, sc.xy + vec2(float(i), float(j)) * tx, 0.0).x);
   }

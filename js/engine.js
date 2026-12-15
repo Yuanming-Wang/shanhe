@@ -246,6 +246,12 @@
         vertexShader: 'void main(){\n#include <begin_vertex>\n#include <project_vertex>\n}',
         fragmentShader: 'void main(){ gl_FragColor = vec4(1.0); }', side: THREE.DoubleSide
       });
+      /* leaf cards need the atlas alpha test, otherwise every card casts a solid rectangle */
+      this.mDepthLeaf = new THREE.ShaderMaterial({
+        uniforms: { uLeaf: { value: null } },
+        vertexShader: 'varying vec2 vUv;\nvoid main(){\n vUv = uv;\n#include <begin_vertex>\n#include <project_vertex>\n}',
+        fragmentShader: 'uniform sampler2D uLeaf; varying vec2 vUv;\nvoid main(){ if (texture2D(uLeaf, vUv).a < 0.5) discard; gl_FragColor = vec4(1.0); }', side: THREE.DoubleSide
+      });
     }
 
     setQuality(name) {
@@ -365,11 +371,15 @@
       sc.position.set(c[0] + d.x * dist, c[1] + d.y * dist, c[2] + d.z * dist); sc.lookAt(c[0], c[1], c[2]); sc.updateMatrixWorld();
       U.uShadowMatrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(sc.projectionMatrix).multiply(sc.matrixWorldInverse);
       sc.layers.set(4);
-      inst.scene.overrideMaterial = this.mDepth;
+      /* swap in depth materials: leaf cards get the alpha-tested variant */
+      const swapped = [];
+      inst.scene.traverse(o => { if (o.isMesh && o.material) { const m = o.material, d = m.userData && m.userData.leaf ? this.mDepthLeaf : this.mDepth; if (m !== d) { swapped.push(o, m); o.material = d; } } });
+      this.mDepthLeaf.uniforms.uLeaf.value = SH.leafTex;
       r.setRenderTarget(this.rtShadow); r.clear(true, true, false); r.render(inst.scene, sc);
-      inst.scene.overrideMaterial = null;
+      for (let i = 0; i < swapped.length; i += 2) swapped[i].material = swapped[i + 1];
       U.uShadowMap.value = this.rtShadow.depthTexture;
-      U.uShadowParams.value.set(1 / this.rtShadow.width, 0.00022, 1, 1);
+      U.uShadowParams.value.set(1 / this.rtShadow.width, 0, 1, 1);
+      U.uShadowInfo.value.set(2 * R / this.rtShadow.width, sc.far - sc.near);
     }
 
     /* ---------- planar reflection ---------- */
