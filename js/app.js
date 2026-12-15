@@ -62,7 +62,7 @@
   /* scenes that are hosted as their own full experience and shown inside the frame */
   const EXT = { jiangnan: 'https://4mr1jby2atjyf.doubao.link/app/app_17m0qpyr1n2' }, ext = $('ext'), extFrame = $('extFrame');
   let extOn = false, extIdx = -1;
-  $('total').textContent = String(N).padStart(2, '0'); $('count').textContent = String(N).padStart(2, '0');
+  $('total').textContent = String(N).padStart(2, '0'); if ($('count')) $('count').textContent = String(N).padStart(2, '0');
   const dotEls = [], cardEls = [];
   scenes.forEach((s, i) => {
     const no = String(i + 1).padStart(2, '0');
@@ -79,21 +79,35 @@
     c.dataset.q = (s.name + ' ' + (s.sub || '') + ' ' + s.region).toLowerCase(); c.dataset.region = s.region;
     c.onclick = () => open(i, undefined, true); cardEls.push(c);
   });
-  const filters = $('filters'), search = $('search'), regions = [...new Set(scenes.map(s => s.region))];
+  const filters = $('filters'), search = $('search');
+  /* the gallery is grouped by geographic region rather than by province */
+  const MACRO = { '江苏': '江南', '浙江': '江南', '安徽': '江南', '江西': '江南', '上海': '江南', '北京': '华北', '山西': '华北', '内蒙古': '华北', '黑龙江': '东北', '吉林': '东北', '湖南': '华中', '广西': '华南', '广东': '华南', '云南': '西南', '贵州': '西南', '四川': '西南', '西藏': '青藏', '青海': '青藏', '甘肃': '西北', '新疆': '西北' };
+  const macroOf = s => MACRO[s.region.split('·')[0].trim()] || '其他';
+  const macros = [...new Set(scenes.map(macroOf))];
   let region = '';
-  const chip = (label, val) => {
+  const chip = (label, val, n) => {
     const b = document.createElement('button');
-    b.className = 'chip' + (val === '' ? ' on' : ''); b.textContent = label;
+    b.type = 'button'; b.className = 'chip' + (val === '' ? ' on' : ''); b.innerHTML = '<span>' + label + '</span>' + (n ? '<i>' + n + '</i>' : '');
     b.onclick = () => { region = val; [...filters.querySelectorAll('.chip')].forEach(x => x.classList.toggle('on', x === b)); apply(); };
     filters.insertBefore(b, search);
   };
-  chip('全部', ''); regions.forEach(r => chip(r, r));
+  chip('全部', '', N); macros.forEach(m => chip(m, m, scenes.filter(s => macroOf(s) === m).length));
   function apply() {
     const k = search.value.trim().toLowerCase(); let n = 0;
-    cardEls.forEach(c => { const ok = (!region || c.dataset.region === region) && (!k || c.dataset.q.includes(k)); c.classList.toggle('hide', !ok); if (ok) n++; });
+    cardEls.forEach(c => { const ok = (!region || c.dataset.macro === region) && (!k || c.dataset.q.includes(k)); c.classList.toggle('hide', !ok); if (ok) n++; });
     $('empty').classList.toggle('on', n === 0);
   }
   search.oninput = apply;
+  /* hero: stills cross-fade on their own, the strip picks the backdrop and opens that scene, the buttons start the tour */
+  const heroImgs = [...document.querySelectorAll('#heroBg img')], strip = [...document.querySelectorAll('#heroStrip button')];
+  let heroK = 0, heroTimer = 0;
+  const heroSet = k => { heroK = (k + heroImgs.length) % heroImgs.length; heroImgs.forEach((im, j) => im.classList.toggle('on', j === heroK)); strip.forEach((b, j) => b.classList.toggle('on', j === heroK)); };
+  const heroAuto = () => { clearInterval(heroTimer); heroTimer = setInterval(() => { if (mode === 'portal') heroSet(heroK + 1); }, 5200); };
+  strip.forEach((b, j) => { b.onclick = () => { const i = scenes.findIndex(s => s.id === b.dataset.id); heroSet(j); heroAuto(); if (i >= 0) open(i, undefined, true); }; });
+  if (heroImgs.length) heroAuto();
+  const first3d = scenes.findIndex(s => !EXT[s.id]);
+  if ($('btnStart')) $('btnStart').onclick = () => open(first3d < 0 ? 0 : first3d, undefined, true);
+  if ($('btnRand')) $('btnRand').onclick = () => open(Math.floor(Math.random() * N), undefined, true);
 
   /* ---------- state ---------- */
   let mode = 'portal', cur = -1, u = 0.5, fadeDir = 0, pending = -1, last = performance.now() / 1000, queued = new Set(), slow = 0, frames = 0;

@@ -210,6 +210,7 @@
           col = max(col, 0.0);
           col *= 1.0 - uVignette * smoothstep(0.32, 0.98, length(c * vec2(1.0, 0.86)) * 1.28);
           col = mix(12.92 * col, 1.055 * pow(max(col, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), col));
+          col += (h12(gl_FragCoord.xy + fract(uTime * 7.31) * 113.0) - 0.5) * 0.02;
           // cloud-wipe transition
           float n = vn(vUv * vec2(3.2, 2.1) + vec2(0.0, uTime * 0.04)) * 0.6 + vn(vUv * vec2(9.0, 6.0) - vec2(uTime * 0.03, 0.0)) * 0.4;
           float a = clamp(uFade * 1.7 - n * 0.7, 0.0, 1.0);
@@ -307,7 +308,7 @@
       U.uNight.value = a.night; U.uWet.value = a.wet; U.uRain.value = a.rain; U.uSnow.value = a.snow || 0;
       U.uWind.value.set(a.wind[0], a.wind[1], a.wind[2], 0);
       const f = this.mFinal.uniforms;
-      f.uExposure.value = a.exposure; f.uBloom.value = a.bloom; f.uContrast.value = a.grade.contrast; f.uSat.value = a.grade.sat; f.uTint.value.copy(a.grade.tint);
+      f.uExposure.value = a.exposure; f.uBloom.value = a.bloom; f.uContrast.value = a.grade.contrast; f.uSat.value = a.grade.sat * 0.9; f.uTint.value.copy(a.grade.tint);
       f.uFadeCol.value.copy(a.fade);
       this.rays = a.rays;
     }

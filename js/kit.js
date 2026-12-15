@@ -10,6 +10,7 @@
     void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vN = normalize(mat3(modelMatrix) * normal); vCol = aCol; vMat = aMat; vUv = uv; gl_Position = projectionMatrix * viewMatrix * wp; }`;
   const KIT_FS = G.head + G.noise + G.atmo + `
     varying vec3 vW, vN, vCol; varying vec4 vMat; varying vec2 vUv;
+    uniform sampler2D tKitD, tKitN; uniform vec4 uKitPbr;
     void main(){
       if (uClip.x > 0.5 && vW.y < uClip.y) discard;
       vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
@@ -62,6 +63,19 @@
         alb = mix(alb, vec3(0.8, 0.92, 1.0), fz * 0.35);
         spec = 0.6; rough = 0.12;
       }
+      if (uKitPbr.x > 0.5) {
+        /* photo-scanned stone detail in world space, so every wall, plinth and embankment weathers the same way whatever its UVs */
+        vec3 bw = pow(abs(N), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
+        float ks = uKitPbr.y, ks2 = ks * 0.23;
+        vec3 kd = texture2D(tKitD, vW.zy * ks).rgb * bw.x + texture2D(tKitD, vW.xz * ks).rgb * bw.y + texture2D(tKitD, vW.xy * ks).rgb * bw.z;
+        kd = mix(kd, texture2D(tKitD, vW.zy * ks2 + 0.37).rgb * bw.x + texture2D(tKitD, vW.xz * ks2 + 0.37).rgb * bw.y + texture2D(tKitD, vW.xy * ks2 + 0.37).rgb * bw.z, 0.35);
+        vec3 kx = texture2D(tKitN, vW.zy * ks).xyz * 2.0 - 1.0, ky = texture2D(tKitN, vW.xz * ks).xyz * 2.0 - 1.0, kz = texture2D(tKitN, vW.xy * ks).xyz * 2.0 - 1.0;
+        vec3 kn = bw.x * vec3(0.0, kx.y, kx.x) + bw.y * vec3(ky.x, 0.0, ky.y) + bw.z * vec3(kz.x, kz.y, 0.0);
+        float kw = (pat == 7 || pat == 2) ? 0.9 : (pat == 4 || pat == 11 || pat == 0) ? 0.62 : (pat == 1 || pat == 3 || pat == 12) ? 0.45 : 0.0;
+        alb *= mix(vec3(1.0), clamp(mix(vec3(1.0), kd / max(uKitPbr.w, 0.05), 1.35), 0.3, 1.9), kw);
+        N = normalize(N + kn * uKitPbr.z * kw);
+        rough = mix(rough, 0.95, kw * 0.5);
+      }
       float sn = uSnow * smoothstep(0.42, 0.72, N.y + (vnoise(vW.xz * 0.9) - 0.5) * 0.35);
       alb = mix(alb, vec3(0.86, 0.9, 0.95), sn); rough = mix(rough, 0.7, sn); spec = mix(spec, 0.2, sn); emis *= 1.0 - sn;
       if (uWet > 0.0) { alb *= 1.0 - 0.22 * uWet; rough = mix(rough, 0.25, uWet * 0.8); spec += 0.3 * uWet; }
@@ -79,7 +93,13 @@
       gl_FragColor = vec4(col, 1.0);
     }`;
   function kitMat(env) {
-    if (!env._kitMat) env._kitMat = SH.mat(KIT_VS, KIT_FS, {}, { side: THREE.DoubleSide });
+    if (!env._kitMat) {
+      const pu = { value: new THREE.Vector4(0, 1 / 3.2, 1.3, 0.3) }; let n = 0;
+      const tick = () => { if (++n >= 2) pu.value.x = 1; };
+      const kd = SH.pbr ? SH.pbr.load('rock_face', 'd', tick) : null, kn = SH.pbr ? SH.pbr.load('rock_face', 'n', tick) : null;
+      if (SH.pbr) pu.value.w = SH.pbr.mean('rock_face');
+      env._kitMat = SH.mat(KIT_VS, KIT_FS, { tKitD: { value: kd }, tKitN: { value: kn }, uKitPbr: pu }, { side: THREE.DoubleSide });
+    }
     return env._kitMat;
   }
 

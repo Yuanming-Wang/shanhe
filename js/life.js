@@ -244,7 +244,7 @@
     }`;
   const FLORA_FS = G.head + G.noise + G.atmo + `
     varying vec3 vW, vN, vCol; varying float vShade; varying vec4 vMat; varying vec2 vUv;
-    uniform float uTrans; uniform sampler2D uLeaf;
+    uniform float uTrans; uniform sampler2D uLeaf, uLeafD; uniform vec2 uLeafK;
     void main(){
       if (uClip.x > 0.5 && vW.y < uClip.y) discard;
       vec3 N = normalize(vN); if (!gl_FrontFacing && vMat.z < 0.5) N = -N;
@@ -256,6 +256,11 @@
         vec4 t = texture2D(uLeaf, vUv);
         if (t.a * (1.0 + length(cameraPosition - vW) * 0.012) < 0.5) discard;
         alb = vCol * (t.rgb / max(t.a, 0.05)) * (0.92 + 0.3 * fn);
+      }
+      if (uLeafK.x > 0.5) {
+        /* photo-scanned foliage detail breaks up the flat crown colour */
+        vec3 pd = texture2D(uLeafD, vW.xz * 0.13 + vW.y * 0.09).rgb;
+        alb *= mix(vec3(1.0), clamp(mix(vec3(1.0), pd / max(uLeafK.y, 0.05), 1.3), 0.45, 1.75), 0.75);
       }
       float sn = uSnow * smoothstep(0.3, 0.7, N.y + (fn2 - 0.5) * 0.3);
       alb = mix(alb, vec3(0.84, 0.89, 0.95), sn * 0.9);
@@ -274,7 +279,11 @@
     o = o || {};
     const key = (o.sway ?? 0.03) + '|' + (o.trans ?? 0.3);
     const cache = env._fm || (env._fm = {});
-    if (!cache[key]) { cache[key] = SH.mat(FLORA_VS, FLORA_FS, { uSway: { value: o.sway ?? 0.03 }, uTrans: { value: o.trans ?? 0.3 }, uLeaf: { value: SH.leafTex } }, { side: THREE.DoubleSide }); cache[key].userData.leaf = true; }
+    if (!cache[key]) {
+      const lk = { value: new THREE.Vector2(0, 0.5) };
+      if (SH.pbr) { lk.value.y = SH.pbr.mean('leafy_grass'); SH.pbr.load('leafy_grass', 'd', () => { lk.value.x = 1; }); }
+      cache[key] = SH.mat(FLORA_VS, FLORA_FS, { uSway: { value: o.sway ?? 0.03 }, uTrans: { value: o.trans ?? 0.3 }, uLeaf: { value: SH.leafTex }, uLeafD: { value: SH.pbr ? SH.pbr.load('leafy_grass', 'd') : null }, uLeafK: lk }, { side: THREE.DoubleSide }); cache[key].userData.leaf = true;
+    }
     return cache[key];
   }
   SH.floraMat = floraMat;

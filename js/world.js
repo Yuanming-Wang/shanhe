@@ -384,8 +384,9 @@
         float rw = clamp(max(rock, steep), 0.0, 1.0) * (1.0 - vExt) * (1.0 - snow * 0.6);
         float gw = (1.0 - rw) * (1.0 - vExt);
         vec3 det = mix(gd / max(uTexMean.y, 0.05), rd / max(uTexMean.x, 0.05), rw);
-        alb *= mix(vec3(1.0), clamp(det, 0.3, 2.2), 0.85 * mix(gw, 1.0, rw));
-        dn += (vec3(gn.x, 0.0, gn.y) * gw + rn * rw) * uPbr.w * 1.6 * near;
+        det = mix(vec3(1.0), det, 1.45);
+        alb *= mix(vec3(1.0), clamp(det, 0.22, 2.4), 0.92 * mix(gw, 1.0, rw));
+        dn += (vec3(gn.x, 0.0, gn.y) * gw + rn * rw) * uPbr.w * 2.3 * near;
       }
       N = normalize(N + dn * fade);
       float sh = min(vMisc.x, shadowAt(vW, N));
@@ -412,9 +413,19 @@
     const cx = o.center ? o.center[0] : 0, cz = o.center ? o.center[1] : 0;
     /* real elevation data (AWS Terrain Tiles) shapes the outer half of the terrain, the hand-built composition keeps the centre */
     const id = env.def && env.def.id, dem = SH.dem && SH.dem[id], pc = SH.pbr ? SH.pbr.get(id) : null;
-    const hm = new Float32Array(N * N), hf0 = o.height, hf = dem ? (x, z) => {
-      const h = hf0(x, z), r = Math.hypot(x - cx, z - cz) / half; if (r < 0.5) return h;
-      return h + SH.sstep(0.5, 1, r) * Math.max(-40, Math.min(420, SH.demAt(id, x, z))) * pc.k;
+    const hm = new Float32Array(N * N), hf0 = o.height, segs = [];
+    if (dem && env.def && env.def.path) for (let i = 0; i + 1 < env.def.path.length; i++) { const a = env.def.path[i], b = env.def.path[i + 1], dx = b[0] - a[0], dz = b[2] - a[2]; segs.push([a[0], a[2], dx, dz, 1 / (dx * dx + dz * dz || 1)]); }
+    /* real elevation shapes everything outside the hand-built core; the camera corridor keeps the designed heights so the fly-through never clips into a hill */
+    const hf = dem ? (x, z) => {
+      const h = hf0(x, z), r = Math.hypot(x - cx, z - cz) / half; if (r < 0.3) return h;
+      let w = SH.sstep(0.3, 0.8, r);
+      if (segs.length) {
+        let d2 = 1e12;
+        for (const s of segs) { let t = ((x - s[0]) * s[2] + (z - s[1]) * s[3]) * s[4]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - s[0] - s[2] * t, ez = z - s[1] - s[3] * t; d2 = Math.min(d2, ex * ex + ez * ez); }
+        w *= SH.sstep(70, 260, Math.sqrt(d2));
+      }
+      if (w <= 0) return h;
+      return h + w * Math.max(-40, Math.min(420, SH.demAt(id, x, z))) * pc.k;
     } : hf0;
     for (let j = 0; j < N; j++) {
       const z = cz - half + j * cell;
@@ -576,17 +587,19 @@
   W.water = function (env, o) {
     o = o || {};
     const level = o.level ?? 0, size = o.size || 140000;
-    const geo = new THREE.PlaneGeometry(size, size, 1, 1); geo.rotateX(-Math.PI / 2);
-    const ab = o.absorb || [0.32, 0.09, 0.07], first = env.inst.water;
+    const geo = new THREE.PlaneGeometry(size, o.sizeZ || size, 1, 1); geo.rotateX(-Math.PI / 2);
+    const ab = o.absorb || [0.32, 0.09, 0.07], first = env.inst.water, own = !first || o.refl === true;
     const uniforms = {
       tNormal: { value: SH.tex.waterN }, tRefl: { value: null }, tScene: { value: null }, uReflMatrix: { value: new THREE.Matrix4() }, uReflOn: { value: 1 },
       uWaterCol: { value: SH.c(o.color || '#1b4a4c') }, uAbsorb: { value: new THREE.Vector3(ab[0], ab[1], ab[2]) },
       uWave: { value: new THREE.Vector4(o.scale || 1 / 38, o.chop || 0.16, o.flow || 0.012, o.angle || 0) }, uFoam: { value: o.foam || 0 }, uGlint: { value: o.glint ?? 1 }
     };
-    /* a scene may hold several water planes: extra ones share the scene buffers of the first and reflect the sky only */
-    if (first) { uniforms.tScene = first.uniforms.tScene; uniforms.tSceneDepth = U.tSceneDepth; uniforms.tRefl = first.uniforms.tRefl; uniforms.uReflMatrix = first.uniforms.uReflMatrix; uniforms.uReflOn = { value: 0 }; }
+    /* a scene may hold several water planes: extra ones share the scene buffers of the first and reflect the sky only; a later plane flagged refl takes the mirror pass over, so the water the camera looks at gets the real reflection */
+    if (first && own) { const o1 = first.uniforms; o1.uReflOn = { value: 0 }; o1.tScene = uniforms.tScene; uniforms.tRefl = o1.tRefl; uniforms.uReflMatrix = o1.uReflMatrix; first.level = level; first.uniforms = uniforms; }
+    else if (first) { uniforms.tScene = first.uniforms.tScene; uniforms.tSceneDepth = U.tSceneDepth; uniforms.tRefl = first.uniforms.tRefl; uniforms.uReflMatrix = first.uniforms.uReflMatrix; uniforms.uReflOn = { value: 0 }; }
     const mat = SH.mat(WATER_VS, WATER_FS, uniforms);
     const mesh = new THREE.Mesh(geo, mat); mesh.position.set(o.cx || 0, level, o.cz || 0); mesh.frustumCulled = false;
+    if (first && own) first.mesh = mesh;
     env.add(mesh, 1);
     env.waterLevel = first ? env.waterLevel : level;
     if (!first) env.inst.water = { level, uniforms, mesh, dispose() { geo.dispose(); mat.dispose(); } };
