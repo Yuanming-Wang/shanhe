@@ -255,7 +255,7 @@
         /* leaf cards: alpha-tested atlas, coverage is boosted with distance so far crowns do not thin out */
         vec4 t = texture2D(uLeaf, vUv);
         if (t.a * (1.0 + length(cameraPosition - vW) * 0.012) < 0.5) discard;
-        alb = vCol * (t.rgb / max(t.a, 0.05)) * (0.92 + 0.3 * fn);
+        alb = vCol * max(t.rgb / max(t.a, 0.05), vec3(0.62)) * (0.92 + 0.3 * fn);
       }
       if (uLeafK.x > 0.5) {
         /* photo-scanned foliage detail breaks up the flat crown colour */
@@ -267,7 +267,7 @@
       float ndl = dot(N, uSunDir);
       float diff = clamp(ndl * 0.7 + 0.3, 0.0, 1.0);
       float sh = min(shadowAt(vW, N), vShade);
-      vec3 col = alb * (uSunCol * diff * sh + mix(hemi(N), uAmbSky, 0.35) * (0.7 + 0.3 * vShade) * (0.75 + 0.25 * fn2)) + alb * uAmbSky * 0.3;
+      vec3 col = alb * (uSunCol * diff * sh + mix(hemi(N), uAmbSky, 0.6) * (0.8 + 0.2 * vShade) * (0.8 + 0.2 * fn2)) + alb * uAmbSky * 0.42;
       float back = pow(clamp(dot(V, -uSunDir), 0.0, 1.0), 4.0) * uTrans;
       col += alb * uSunCol * back * 0.5 * sh;
       float rim = pow(1.0 - abs(dot(N, V)), 3.0);

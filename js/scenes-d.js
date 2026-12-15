@@ -150,13 +150,16 @@
 ).end();
  }
       W.scatter(env, {
-        geo: fl.conifer(5, '#86b884'), count: 900, bounds: [-900, -300, 900, 900], cells: 9, seed: 282,        place: (x, z, r) => {
- const h = Hf(x, z);
- if (h > 150 || h < 0.4 || H.slope(Hf, x, z, 4) > 0.8) return null;
- return [x, h - 0.4, z, 7 + r() * 8, r() * 6.28, ...H.vary(r, 0.18), env.shadeAt(x, z)];
- }
-      }
-);
+        geo: fl.conifer(5, '#86b884'), count: 900, bounds: [-900, -300, 900, 900], cells: 9, seed: 282,
+        place: (x, z, r) => {
+          /* keep the fly-through corridor clear: a crown a few metres from the lens fills the frame as a black mass */
+          const cp = env.def.path; let d2 = 1e12;
+          for (let i = 0; i + 1 < cp.length; i++) { const a = cp[i], b = cp[i + 1], dx = b[0] - a[0], dz = b[2] - a[2]; let t = ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz); t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - a[0] - dx * t, ez = z - a[2] - dz * t; d2 = Math.min(d2, ex * ex + ez * ez); }
+          const h = Hf(x, z);
+          if (h > 150 || h < 0.4 || d2 < 90 * 90 || H.slope(Hf, x, z, 4) > 0.8) return null;
+          return [x, h - 0.4, z, 7 + r() * 8, r() * 6.28, ...H.vary(r, 0.18), env.shadeAt(x, z)];
+        }
+      });
       W.scatter(env, {
         geo: fl.grass(7, '#8aa83c'), count: 7000, bounds: [-520, -300, 520, 520], cells: 10, seed: 283, cast: false, mat: {
  sway: 0.2, trans: 0.4 }

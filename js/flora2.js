@@ -120,7 +120,7 @@
 
   /* ---------- plant library overrides (unit height, same signatures as life.js) ---------- */
   fl.conifer = function (n = 5, col = '#4a7a50') {
-    const g = new Geo(), bark = c('#4a3524'), leaf = c(col), r = rnd(31 + n), m = Math.max(n + 3, 10);
+    const g = new Geo(), bark = c('#6a4f36'), leaf = c(col), r = rnd(31 + n), m = Math.max(n + 3, 10);
     addF(g, tinted(cyl(0.018, 0.045, 0.97, 6), bark));
     for (let t = 0; t < m; t++) {
       const f = t / (m - 1), y = 0.13 + f * 0.8, rad = 0.31 * (1 - f * 0.88) + 0.012;

@@ -210,13 +210,13 @@
     path: [[-260, 40, -380, 0, 12, 0, 46], [-150, 22, -270, 0, 14, 0, 46], [-30, 12, -200, 20, 16, 0, 48], [120, 34, -180, 0, 20, 40, 50], [300, 100, -260, 0, 20, 0, 54]],
     build: function* (env) {
       const height = (x, z) => 2 + 2.5 * N.fbm(x * 0.01, z * 0.01, 3) + SH.sstep(600, 1800, -z) * (420 + 620 * N.ridged(x * 0.0011 + 5, z * 0.0011 + 3, 5)) + SH.sstep(900, 1700, Math.abs(x)) * 200 * N.ridged(x * 0.0012, z * 0.0012, 4);
-      const grav = H.rgb('#a89878'), gr = H.rgb('#8a8a5a'), rock = H.rgb('#6f6a64'), pave = H.rgb('#8a8478');
+      const grav = H.rgb('#77726a'), gr = H.rgb('#63634f'), dk = H.rgb('#4c4842'), rock = H.rgb('#6f6a64'), pave = H.rgb('#66635f');
       yield* W.terrain(env, {
         size: 4000, res: 448, mesh: 384, height, sun: H.sun(env.def.atmo), surf: [0, 0.4, 0.012, 1.1], shadowSteps: 64,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
           if (Math.abs(x) < 150 && Math.abs(z) < 100) H.set(o, pave, 0.85 + 0.3 * N.vnoise(x * 0.2, z * 0.2));
-          else { H.lerp3(o, grav, gr, SH.sstep(0.4, 0.7, N.fbm(x * 0.006, z * 0.006, 3) * 0.5 + 0.5)); H.lerp3(o, o, rock, SH.sstep(0.5, 0.85, sl)); H.lerp3(o, o, [0.9, 0.93, 0.97], SH.sstep(560, 680, h + 60 * N.fbm(x * 0.005, z * 0.005, 2))); const k = 0.82 + 0.36 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; }
-          o[3] = SH.sstep(0.5, 0.85, sl); o[4] = SH.sstep(560, 680, h + 60 * N.fbm(x * 0.005, z * 0.005, 2)); o[5] = Math.abs(x) < 150 && Math.abs(z) < 100 ? 1 : 0;
+          else { H.lerp3(o, grav, gr, SH.sstep(0.4, 0.7, N.fbm(x * 0.006, z * 0.006, 3) * 0.5 + 0.5)); H.lerp3(o, o, dk, SH.sstep(0.5, 0.8, N.vnoise(x * 0.021 + 3, z * 0.021)) * 0.6); H.lerp3(o, o, rock, SH.sstep(0.32, 0.62, sl)); H.lerp3(o, o, [0.9, 0.93, 0.97], SH.sstep(560, 680, h + 60 * N.fbm(x * 0.005, z * 0.005, 2))); const k = 0.74 + 0.5 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; }
+          o[3] = SH.sstep(0.32, 0.62, sl); o[4] = SH.sstep(560, 680, h + 60 * N.fbm(x * 0.005, z * 0.005, 2)); o[5] = Math.abs(x) < 150 && Math.abs(z) < 100 ? 1 : 0;
         }
       });
       W.sky(env, { cirrus: 0.3 });
@@ -230,7 +230,7 @@
       for (const s of [-1, 1]) { K.at(s * 96, 0, 60, PI / 2).hall({ w: 34, d: 12, h: 5, roofH: 3.6, base: 0.6, cols: '#7a1f16', wall: W1, roof: R1 }).end(); K.at(s * 70, 0, -20).hall({ w: 18, d: 12, h: 4.4, roofH: 3.2, base: 0.5, cols: '#7a1f16', wall: W1, roof: R1 }).end(); }
       for (let k = 0; k < 7; k++) { const t = k / 6, x = -60 + t * 150, z = -200 - 50 * Math.sin(t * 2.2); camel(K, x, Hf(x, z) - 0.05, z, 0.5, 1.1, k % 2 ? '#b88a52' : '#a87a48'); }
       W.scatter(env, {
-        geo: fl.bush(4, '#7a8a4a'), count: 1500, bounds: [-1500, -1500, 1500, 1500], cells: 10, seed: 452, cast: false,
+        geo: fl.bush(4, '#7a8a4a'), count: 5000, bounds: [-1500, -1500, 1500, 1500], cells: 10, seed: 452, cast: false,
         place: (x, z, r) => { const h = Hf(x, z); if (h > 80 || Math.abs(x) < 190 && Math.abs(z) < 140 || H.slope(Hf, x, z, 4) > 0.8) return null; return [x, h - 0.2, z, 1.6 + r() * 2.6, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
       });
       W.particles(env, { kind: 1, count: 1600, box: [120, 30, 120], vel: [2.6, 0.1, 0.6], size: 0.08, swirl: 1.5, color: '#e8c890', opacity: 0.35, soft: 0.8, fixed: true });

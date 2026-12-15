@@ -457,6 +457,8 @@
         for (const s of segs) { let t = ((x - s[0]) * s[2] + (z - s[1]) * s[3]) * s[4]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - s[0] - s[2] * t, ez = z - s[1] - s[3] * t; d2 = Math.min(d2, ex * ex + ez * ez); }
         w *= SH.sstep(70, 260, Math.sqrt(d2));
       }
+      /* lake scenes: real hills must not rise out of the hand-built water body */
+      if (pc && pc.lake) w *= SH.sstep(-1, 50, h);
       if (w <= 0) return h;
       return h + w * Math.max(-60, Math.min(900, SH.demAt(id, x, z))) * pc.k;
     } : hf0;

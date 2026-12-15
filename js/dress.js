@@ -79,7 +79,7 @@
 
   /* ---------- 3. 物种与民居风格 ---------- */
   const SP = {
-    conifer: [() => fl.conifer(5), 10, 20], snowcon: [() => fl.conifer(5, '#e2eaf0'), 9, 18], pine: [() => fl.pine(), 9, 17], cypress: [() => fl.cypress(), 8, 15],
+    conifer: [() => fl.conifer(5, '#5f8f60'), 10, 20], snowcon: [() => fl.conifer(5, '#e2eaf0'), 9, 18], pine: [() => fl.pine(), 9, 17], cypress: [() => fl.cypress(), 8, 15],
     broad: [() => fl.broadleaf(3), 8, 15], broad2: [() => fl.broadleaf(7, '#4a7a30'), 8, 15], poplar: [() => fl.poplar(), 10, 18], birch: [() => fl.birch(), 9, 16],
     palm: [() => fl.palm(), 9, 16], willow: [() => fl.willow(), 7.5, 12], bamboo: [() => fl.bamboo(), 7, 12]
   };
@@ -205,7 +205,7 @@
     huangguoshu: { t: 'lush', tn: 1300, gn: 3000, rn: 400 },
     fanjingshan: { t: 'alpine', tn: 500, ts: 1.2, rn: 300 },
     jiuzhaigou: { t: 'alpine', tn: 1300, gn: 2500, rn: 300 },
-    daocheng: { t: 'alpine', tn: 1200, gn: 6000, fn: 800, fc: '#e8e0f0', v: ['tibet', 8] },
+    daocheng: { t: 'alpine', tn: 1200, tc: 120, gn: 6000, fn: 800, fc: '#e8e0f0', v: ['tibet', 8] },
     seda: { t: 'alpine', tn: 300, gn: 2000 },
     emei: { t: 'alpine', tn: 1000, ts: 1.0, rn: 400 },
     erhai: { t: 'lush', tn: 900, gn: 5000, b: 4, rd: 400, v: ['bai', 18] },
@@ -234,7 +234,7 @@
           mat: key === 'willow' || key === 'bamboo' ? { sway: 0.06, trans: 0.5 } : undefined,
           ...around(S, R, (x, z, r, d, h) => {
             if (d > R || h > 340 || !on(x, z, 10)) return null;
-            if (h < 120 && d < 16 + h * 1.3) return null;
+            if (h < 120 && d < Math.max(sp.tc || 0, 16 + h * 1.3)) return null;
             if (N.fbm(x * 0.006, z * 0.006, 2) < (sp.tm ?? -0.12) || slope(Hf, x, z, 4) > (sp.ts ?? 0.6)) return null;
             if (waterAt(env, x, z)[0] > -0.5 || blocked(env, x, z, 2.5)) return null;
             return [x, Hf(x, z) - 0.3, z, s[1] + r() * (s[2] - s[1]), r() * 6.28, ...vary(r, 0.16), env.shadeAt(x, z)];
@@ -245,9 +245,9 @@
     }
     if (sp.bn !== 0) {
       stat.push('bush:' + W.scatter(env, {
-        geo: fl.bush(2, sp.bc || '#3d5f2a'), count: sp.bn || 520, cells: 8, seed: 41, ...around(S, 170, (x, z, r, d, h) => {
+        geo: fl.bush(2, sp.bc || '#4a6a32'), count: sp.bn || 520, cells: 8, seed: 41, ...around(S, 170, (x, z, r, d, h) => {
           if (d > 170 || h > 130 || !on(x, z, 6)) return null;
-          if (h < 30 && d < 2.5 + h * 0.4) return null;
+          if (h < 30 && d < Math.max((sp.tc || 0) * 0.5, 2.5 + h * 0.4)) return null;
           if (slope(Hf, x, z, 3) > 0.95 || waterAt(env, x, z)[0] > -0.3 || blocked(env, x, z, 1.2)) return null;
           return [x, Hf(x, z) - 0.1, z, 1.4 + r() * 2.4, r() * 6.28, ...vary(r, 0.2), env.shadeAt(x, z)];
         })

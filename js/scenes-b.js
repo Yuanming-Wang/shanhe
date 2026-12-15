@@ -14,16 +14,19 @@
     build: function* (env) {
       const zr = x => 300 * Math.sin(x * 0.0011) + 120 * Math.sin(x * 0.0027 + 1);
       const height = (x, z) => {
-        const r = N.ridged(x * 0.00045 + 2, z * 0.00045 + 5, 6), e = N.erode(x * 0.001, z * 0.001, 6), d = (z - zr(x)) / 240;
-        return 160 + 520 * r * (0.55 + 0.45 * e) + 260 * Math.exp(-d * d) * (0.6 + 0.4 * N.fbm(x * 0.002, z * 0.002, 3)) + 40 * N.fbm(x * 0.004, z * 0.004, 3);
+        const r = N.ridged(x * 0.00045 + 2, z * 0.00045 + 5, 6), e = N.erode(x * 0.001, z * 0.001, 6), d = (z - zr(x)) / 240, k = 0.5 + 0.5 * Math.exp(-d * d * 0.5);
+        return 160 + 520 * r * (0.55 + 0.45 * e) + 260 * Math.exp(-d * d) * (0.6 + 0.4 * N.fbm(x * 0.002, z * 0.002, 3)) + 40 * N.fbm(x * 0.004, z * 0.004, 3) + (34 * N.fbm(x * 0.0028 + 7, z * 0.0028 + 1, 4) + 30 * N.ridged(x * 0.0036 + 3, z * 0.0036 + 9, 3)) * k + 26 * N.erode(x * 0.011 + 5, z * 0.011 + 2, 5) + 7 * N.fbm(x * 0.013, z * 0.013, 3);
       };
       const rock = H.rgb('#7d766a'), g1 = H.rgb('#5a6a2c'), r1 = H.rgb('#a06a3c'), y1 = H.rgb('#b89c4c');
       yield* W.terrain(env, {
         size: 4200, res: 512, mesh: 448, height, sun: H.sun(env.def.atmo), surf: [0, 0.6, 0.007, 1.5], shadowSteps: 64,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
-          const f = N.fbm(x * 0.004, z * 0.004, 3) * 0.5 + 0.5, f2 = N.vnoise(x * 0.012, z * 0.012);
-          H.lerp3(o, g1, r1, SH.sstep(0.35, 0.6, f)); H.lerp3(o, o, y1, SH.sstep(0.55, 0.75, f2) * 0.7); H.lerp3(o, o, rock, SH.sstep(0.5, 0.85, sl));
-          const k = 0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; o[3] = SH.sstep(0.4, 0.8, sl); o[4] = 0; o[5] = 0;
+          const f = N.fbm(x * 0.004, z * 0.004, 3) * 0.5 + 0.5, f2 = N.vnoise(x * 0.012, z * 0.012), cv = N.fbm(x * 0.045, z * 0.045, 3) * 0.5 + 0.5;
+          H.lerp3(o, g1, r1, SH.sstep(0.35, 0.6, f)); H.lerp3(o, o, y1, SH.sstep(0.55, 0.75, f2) * 0.7);
+          /* slopes between the trees read as scrub and distant canopy: crown-sized mottling, darker and more saturated than bare soil */
+          H.lerp3(o, o, cv > 0.52 ? g1 : r1, SH.sstep(0.5, 0.62, cv) * 0.6);
+          H.lerp3(o, o, rock, SH.sstep(0.36, 0.72, sl));
+          const k = (0.62 + 0.3 * N.fbm(x * 0.03, z * 0.03, 3)) * (0.76 + 0.48 * cv); o[0] *= k; o[1] *= k; o[2] *= k; o[3] = SH.sstep(0.3, 0.7, sl); o[4] = 0; o[5] = 0;
         }
       });
       W.sky(env, { cirrus: 0.45, sunSize: 1.1, diskGain: 70 });
@@ -33,14 +36,24 @@
       K.wall(pts, { w: 11, h: 10, towerEvery: 150, towerH: 18, col: '#a39c8c' });
       const Pf = (x, off, dy, tx, fov) => { const z = zr(x) + off; return [x, Hf(x, z) + dy, z, tx, Hf(tx, zr(tx)) + 6, zr(tx), fov]; };
       env.def.path = [Pf(-1500, 120, 80, -1150, 46), Pf(-1000, 105, 70, -650, 46), Pf(-450, 95, 62, -100, 48), Pf(150, 95, 66, 500, 50), Pf(750, 130, 100, 300, 54)];
-      const mk = (geo, count, seed, tint) => W.scatter(env, {
-        geo, count, bounds: [-1900, -1700, 1900, 1700], cells: 10, seed,
-        place: (x, z, r) => { const h = Hf(x, z); if (Math.abs(z - zr(x)) < 16 || H.slope(Hf, x, z, 4) > 1.25) return null; return [x, h - 0.5, z, 11 + r() * 11, r() * 6.28, ...tint(r), env.shadeAt(x, z)]; }
+      /* autumn woods: a broad band along the wall, plus a denser stand on the camera side so the near slopes are wooded, not bare */
+      const mk = (geo, count, seed, tint, near) => W.scatter(env, {
+        geo, count, bounds: near ? [-1950, -700, 1950, 700] : [-1900, -800, 1900, 800], cells: 10, seed,
+        place: (x, z, r) => { const h = Hf(x, z), dz = z - zr(x); if (Math.abs(dz) < 16 || H.slope(Hf, x, z, 4) > 1.25 || near && Math.abs(dz - 100) > 260) return null; return [x, h - 0.5, z, (near ? 11 : 10) + r() * 8, r() * 6.28, ...tint(r), env.shadeAt(x, z)]; }
       });
-      mk(fl.broadleaf(1, '#a8482a'), 1500, 101, r => H.vary(r, 0.2));
-      mk(fl.broadleaf(2, '#c8862a'), 1300, 102, r => H.vary(r, 0.2));
-      mk(fl.broadleaf(3, '#5f7a2c'), 1500, 103, r => H.vary(r, 0.2));
-      mk(fl.pine(), 900, 104, r => H.vary(r, 0.18));
+      mk(fl.broadleaf(1, '#a8482a'), 4200, 101, r => H.vary(r, 0.2));
+      mk(fl.broadleaf(2, '#c8862a'), 3600, 102, r => H.vary(r, 0.2));
+      mk(fl.broadleaf(3, '#5f7a2c'), 4200, 103, r => H.vary(r, 0.2));
+      mk(fl.pine(), 2600, 104, r => H.vary(r, 0.18));
+      mk(fl.broadleaf(1, '#a8482a'), 2400, 111, r => H.vary(r, 0.2), true);
+      mk(fl.broadleaf(2, '#c8862a'), 2000, 112, r => H.vary(r, 0.2), true);
+      mk(fl.broadleaf(3, '#5f7a2c'), 2400, 113, r => H.vary(r, 0.2), true);
+      const mb = (geo, count, seed) => W.scatter(env, {
+        geo, count, bounds: [-1950, -700, 1950, 700], cells: 10, seed, cast: false,
+        place: (x, z, r) => { const h = Hf(x, z), dz = z - zr(x); if (Math.abs(dz) < 14 || Math.abs(dz - 100) > 300 || H.slope(Hf, x, z, 4) > 1.5) return null; return [x, h - 0.3, z, 3 + r() * 4.5, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
+      });
+      mb(fl.bush(3, '#56682c'), 7000, 121);
+      mb(fl.bush(4, '#a0602c'), 7000, 122);
       W.mist(env, { count: 50, bounds: [-1700, -1500, 1700, 1500], y: 380, jitter: 120, size: [220, 480], opacity: 0.3, drift: [2, 0.6], fixed: true });
       W.birds(env, { count: 16, center: [0, 800, 0], radius: 600, height: 120, speed: 0.05, size: 3.5 });
     }
