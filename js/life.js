@@ -267,7 +267,7 @@
       float ndl = dot(N, uSunDir);
       float diff = clamp(ndl * 0.7 + 0.3, 0.0, 1.0);
       float sh = min(shadowAt(vW, N), vShade);
-      vec3 col = alb * (uSunCol * diff * sh + hemi(N) * (0.45 + 0.55 * vShade) * (0.75 + 0.25 * fn2));
+      vec3 col = alb * (uSunCol * diff * sh + mix(hemi(N), uAmbSky, 0.35) * (0.7 + 0.3 * vShade) * (0.75 + 0.25 * fn2)) + alb * uAmbSky * 0.3;
       float back = pow(clamp(dot(V, -uSunDir), 0.0, 1.0), 4.0) * uTrans;
       col += alb * uSunCol * back * 0.5 * sh;
       float rim = pow(1.0 - abs(dot(N, V)), 3.0);

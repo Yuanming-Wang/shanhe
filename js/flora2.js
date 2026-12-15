@@ -119,12 +119,12 @@
   }
 
   /* ---------- plant library overrides (unit height, same signatures as life.js) ---------- */
-  fl.conifer = function (n = 5, col = '#274a30') {
+  fl.conifer = function (n = 5, col = '#4a7a50') {
     const g = new Geo(), bark = c('#4a3524'), leaf = c(col), r = rnd(31 + n), m = Math.max(n + 3, 10);
     addF(g, tinted(cyl(0.018, 0.045, 0.97, 6), bark));
     for (let t = 0; t < m; t++) {
       const f = t / (m - 1), y = 0.13 + f * 0.8, rad = 0.31 * (1 - f * 0.88) + 0.012;
-      whorl(g, r, y, rad, 0.3 + 0.35 * (1 - f), f > 0.82 ? 4 : 6, leaf, 1, 0.62 + 0.38 * (1 - f) * (0.7 + 0.3 * r()), 0.15 + f * 0.55, t * 1.1);
+      whorl(g, r, y, rad, 0.3 + 0.35 * (1 - f), f > 0.82 ? 4 : 6, leaf, 1, 0.8 + 0.2 * (1 - f) * (0.7 + 0.3 * r()), 0.15 + f * 0.55, t * 1.1);
     }
     return g;
   };
@@ -133,10 +133,12 @@
     addF(g, tinted(cyl(0.03, 0.06, 0.52, 6), bark), null, 0.1);
     addF(g, tinted(cyl(0.014, 0.026, 0.26, 5), bark), X(0.05, 0.36, 0, 0.5, 1, 1, 1, 0, -0.75), 0.15);
     addF(g, tinted(cyl(0.014, 0.026, 0.24, 5), bark), X(-0.05, 0.38, 0.03, 3.4, 1, 1, 1, 0, -0.8), 0.15);
-    crown(g, r, 0, 0.73, 0, 0.3, 0.22, 0.3, 52, 0.16, 0, leaf, 0.45);
+    crown(g, r, 0, 0.73, 0, 0.3, 0.22, 0.3, 44, 0.16, 0, leaf, 0.45);
+    crown(g, r, 0.17, 0.6, 0.06, 0.2, 0.16, 0.2, 16, 0.15, 0, leaf, 0.45);
+    crown(g, r, -0.16, 0.63, -0.07, 0.2, 0.15, 0.2, 16, 0.15, 0, leaf, 0.45);
     return g;
   };
-  fl.pine = function (col = '#2a4c2e') {
+  fl.pine = function (col = '#3c6740') {
     const g = new Geo(), bark = c('#4b3626'), leaf = c(col), r = rnd(77);
     addF(g, tinted(cyl(0.02, 0.04, 0.74, 6), bark), X(0, 0, 0, 0, 1, 1, 1, 0, -0.2), 0.1);
     addF(g, tinted(cyl(0.01, 0.016, 0.3, 5), bark), X(0.11, 0.6, 0, 0, 1, 1, 1, 0, -1.25), 0.2);

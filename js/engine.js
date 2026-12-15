@@ -310,7 +310,7 @@
       U.uNight.value = a.night; U.uWet.value = a.wet; U.uRain.value = a.rain; U.uSnow.value = a.snow || 0;
       U.uWind.value.set(a.wind[0], a.wind[1], a.wind[2], 0);
       const f = this.mFinal.uniforms;
-      f.uExposure.value = a.exposure; f.uBloom.value = a.bloom; f.uContrast.value = a.grade.contrast; f.uSat.value = a.grade.sat * 0.9; f.uTint.value.copy(a.grade.tint);
+      f.uExposure.value = a.exposure; f.uBloom.value = a.bloom; f.uContrast.value = a.grade.contrast; f.uSat.value = a.grade.sat * 0.82; f.uTint.value.copy(a.grade.tint);
       f.uFadeCol.value.copy(a.fade);
       this.rays = a.rays;
     }
@@ -403,10 +403,10 @@
     /* ---------- planar reflection ---------- */
     renderReflection(inst) {
       const cam = this.camera, m = this.mirror, L = inst.water.level, r = this.renderer;
-      const view = this._v.set(-cam.position.x, L - cam.position.y, -cam.position.z).negate(); view.y += L;
+      const view = this._v.copy(cam.position); view.y = 2 * L - cam.position.y;
       this._rot.extractRotation(cam.matrixWorld);
       const look = this._t.set(0, 0, -1).applyMatrix4(this._rot).add(cam.position);
-      look.set(-look.x, L - look.y, -look.z).negate(); look.y += L;
+      look.y = 2 * L - look.y;
       m.position.copy(view);
       m.up.set(0, 1, 0).applyMatrix4(this._rot); m.up.y = -m.up.y;
       m.lookAt(look);

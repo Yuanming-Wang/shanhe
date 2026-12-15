@@ -80,9 +80,19 @@
     c.onclick = () => open(i, undefined, true); cardEls.push(c);
   });
   /* the opening curtain counts the scenes as their stills arrive; every still is fetched up front so the gallery never pops in */
-  const plNow = $('plNow'), plAll = $('plAll'); let plN = 0;
+  const plNow = $('plNow'), plAll = $('plAll'), plBar = $('plBar'), plMsg = $('plMsg'); let plN = 0, plStage = -1;
+  const plT0 = performance.now(), STAGES = ['正在铺开三十二处风景的卷轴', '正在校对山河的底稿', '正在调和天光与云影', '正在推近第一帧镜头'];
   if (plAll) plAll.textContent = String(N).padStart(2, '0');
-  cardEls.forEach(c => { const im = c.querySelector('img'); if (!im) return; im.loading = 'eager'; const tick = () => { plN++; if (plNow) plNow.textContent = String(Math.min(plN, N)).padStart(2, '0'); }; if (im.complete) tick(); else { im.addEventListener('load', tick, { once: true }); im.addEventListener('error', tick, { once: true }); } });
+  const plSet = () => {
+    const p = Math.min(1, plN / N), k = p >= 1 ? 3 : p >= 0.66 ? 2 : p >= 0.33 ? 1 : 0;
+    if (plNow) plNow.textContent = String(Math.min(plN, N)).padStart(2, '0');
+    if (plBar) plBar.style.transform = 'scaleX(' + Math.max(0.04, p).toFixed(3) + ')';
+    if (k !== plStage) { plStage = k; if (plMsg) { plMsg.classList.add('swap'); setTimeout(() => { plMsg.textContent = STAGES[k] + (k === 1 ? '（' + Math.min(plN, N) + ' / ' + N + '）' : ''); plMsg.classList.remove('swap'); }, 320); } }
+  };
+  const plLift = () => setTimeout(() => preload.classList.add('off'), Math.max(0, 3600 - (performance.now() - plT0)));
+  cardEls.forEach(c => { const im = c.querySelector('img'); if (!im) return; im.loading = 'eager'; const tick = () => { plN++; plSet(); }; if (im.complete) tick(); else { im.addEventListener('load', tick, { once: true }); im.addEventListener('error', tick, { once: true }); } });
+  const plTick = setInterval(() => { if (plN >= N) { clearInterval(plTick); plLift(); } }, 180);
+  setTimeout(() => { clearInterval(plTick); plLift(); }, 7000);
   const filters = $('filters'), search = $('search');
   /* the gallery is grouped by geographic region rather than by province */
   const MACRO = { '江苏': '江南', '浙江': '江南', '安徽': '江南', '江西': '江南', '上海': '江南', '北京': '华北', '山西': '华北', '内蒙古': '华北', '黑龙江': '东北', '吉林': '东北', '湖南': '华中', '广西': '华南', '广东': '华南', '云南': '西南', '贵州': '西南', '四川': '西南', '西藏': '青藏', '青海': '青藏', '甘肃': '西北', '新疆': '西北' };
@@ -216,7 +226,6 @@
     else if (mode === 'scene' && e.key === 'ArrowLeft') open(cur > 0 ? cur - 1 : N - 1);
   });
   setQuality(quality, false); fit();
-  setTimeout(() => preload.classList.add('off'), 2400);
   addEventListener('resize', fit);
   addEventListener('mousemove', e => { engine.px = e.clientX / innerWidth - 0.5; engine.py = e.clientY / innerHeight - 0.5; }, { passive: true });
   { const i = scenes.findIndex(s => s.id === location.hash.replace(/^#\/?/, '')); if (i >= 0) open(i); }

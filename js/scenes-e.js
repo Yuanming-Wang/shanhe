@@ -98,7 +98,7 @@
         const d = Math.abs(z - zc(x)), bed = -14 * SH.sstep(230, 120, d) + 2.4;
         return bed + SH.sstep(200, 1000, d) * (200 + 620 * N.ridged(x * 0.0011 + 2, z * 0.0011 + 6, 5)) + SH.sstep(900, 1900, -z) * 520 * N.ridged(x * 0.001, z * 0.001 + 3, 4) + 3 * N.fbm(x * 0.01, z * 0.01, 3);
       };
-      const grass = H.rgb('#6a8a3a'), gold = H.rgb('#b8963a'), rock = H.rgb('#6f6a64'), bed = H.rgb('#2a6a5a');
+      const grass = H.rgb('#3c5528'), gold = H.rgb('#7d6426'), rock = H.rgb('#5f5b56'), bed = H.rgb('#2a6a5a');
       yield* W.terrain(env, {
         size: 3800, res: 512, mesh: 448, height, sun: H.sun(env.def.atmo), surf: [0, 0.7, 0.008, 1.4], shadowSteps: 64,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
@@ -115,9 +115,9 @@
       K.at(-40, 0.4, zc(-40) + 236, PI / 2).bridge({ span: 30, width: 4, rise: 3.6, col: '#7a5a3a' }).end();
       const mk = (geo, count, seed, k, tint) => W.scatter(env, {
         geo, count, bounds: [-1500, -1500, 1500, 1300], cells: 12, seed,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.4 || h > 520 || H.slope(Hf, x, z, 4) > 1.1) return null; const v = H.vary(r, k); return [x, h - 0.4, z, 10 + r() * 10, r() * 6.28, v[0] * tint[0], v[1] * tint[1], v[2] * tint[2], env.shadeAt(x, z)]; }
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.4 || h > 520 || H.slope(Hf, x, z, 4) > 1.1) return null; const v = H.vary(r, k); return [x, h - 0.4, z, 8 + r() * 8, r() * 6.28, v[0] * tint[0], v[1] * tint[1], v[2] * tint[2], env.shadeAt(x, z)]; }
       });
-      mk(fl.broadleaf(1, '#e0a82e'), 3600, 392, 0.16, [1.1, 1.05, 0.9]); mk(fl.broadleaf(2, '#c8742a'), 2000, 393, 0.16, [1.05, 1, 1]); mk(fl.conifer(8), 2600, 394, 0.16, [1, 1, 1]); mk(fl.pine(), 800, 395, 0.16, [1, 1, 1]);
+      mk(fl.broadleaf(1, '#d9a233'), 9000, 392, 0.09, [1.0, 0.98, 0.9]); mk(fl.broadleaf(2, '#b96a2a'), 4500, 393, 0.09, [1.0, 1, 1]); mk(fl.conifer(8), 8000, 394, 0.09, [1, 1, 1]); mk(fl.pine(), 1500, 395, 0.09, [1, 1, 1]);
       W.mist(env, { count: 16, bounds: [-1200, -500, 1200, 500], y: 16, jitter: 14, size: [90, 180], opacity: 0.18, drift: [1, 0.3] });
       W.particles(env, { kind: 2, count: 700, box: [160, 40, 160], vel: [0.5, -0.6, 0.2], size: 0.24, swirl: 1.6, color: '#e0a030', opacity: 0.8, soft: 0.5, fixed: true });
       W.birds(env, { count: 12, center: [0, 60, 0], radius: 320, height: 30, speed: 0.09, size: 1.8 });
@@ -163,7 +163,7 @@
   SH.scn({
     id: 'qinghaihu', name: '青海湖', sub: '油菜花', region: '青海 · 海北', lat: 36.89, lon: 100.18,
     poem: '高原蓝宝石，金色花海', prose: '七月的青海湖，湖水蓝得像天空的倒影。湖岸的油菜花从脚下一直铺到天边，远处是祁连山的雪峰。',
-    atmo: A('noon', { sun: [55, 56], fog: [0.00004, 0.002, 0, 0.000005], cover: 0.25, zenith: '#1a52a8', skyK: 9, grade: { contrast: 1.08, sat: 1.16, tint: '#fffbee' } }),
+    atmo: A('noon', { sun: [55, 56], fog: [0.00011, 0.002, 0, 0.000008], cover: 0.25, zenith: '#1a52a8', skyK: 9, grade: { contrast: 1.08, sat: 1.04, tint: '#fffbee' } }),
     shadowC: [0, 0, 0], shadowR: 700, drift: 0.7, clear: 3, ao: 3,
     path: [[-380, 60, 380, -100, 90, -900, 46], [-160, 36, 220, -120, 100, -900, 46], [20, 24, 130, -140, 110, -900, 48], [200, 30, 150, -160, 120, -900, 50], [420, 80, 300, -100, 90, -900, 54]],
     build: function* (env) {
@@ -172,7 +172,7 @@
         const s = z - sh(x), lake = -6 - 40 * SH.sstep(0, -600, s) + 24 * Math.exp(-Math.pow(Math.hypot(x + 200, z + 520) / 70, 2));
         return (s < 0 ? lake : 2.3 + 1.4 * N.fbm(x * 0.02, z * 0.02, 2) * SH.sstep(6, 40, s) + SH.sstep(400, 1400, s) * 240 * N.ridged(x * 0.0012, z * 0.0012, 4)) + SH.sstep(-1000, -2100, s) * (380 + 520 * N.ridged(x * 0.0011 + 2, z * 0.0011 + 9, 5));
       };
-      const yel = H.rgb('#c9a52a'), gr = H.rgb('#5a8a34'), rock = H.rgb('#6f6a64'), bed = H.rgb('#2a7a8a'), sand = H.rgb('#b8b08a');
+      const yel = H.rgb('#d2ae2c'), gr = H.rgb('#55733a'), rock = H.rgb('#6f6a64'), bed = H.rgb('#2a7a8a'), sand = H.rgb('#b8b08a');
       yield* W.terrain(env, {
         size: 4800, res: 512, mesh: 448, height, sun: H.sun(env.def.atmo), surf: [0, 0.5, 0.01, 1.2], shadowSteps: 64,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
@@ -180,8 +180,8 @@
           else if (h < 1.8) H.set(o, sand, 0.85 + 0.3 * N.vnoise(x * 0.3, z * 0.3));
           else {
             const strip = (x * 0.011 + 0.25 * Math.sin(z * 0.004)) % 1, f = strip < 0 ? strip + 1 : strip;
-            H.lerp3(o, gr, yel, SH.sstep(0.42, 0.5, f) * SH.sstep(0.98, 0.9, f) * SH.sstep(0.15, 0.3, sl) * SH.sstep(260, 200, h) + 0);
-            H.lerp3(o, o, rock, SH.sstep(0.5, 0.85, sl)); H.lerp3(o, o, [0.9, 0.93, 0.97], SH.sstep(560, 660, h + 60 * N.fbm(x * 0.005, z * 0.005, 2)));
+            H.lerp3(o, gr, yel, SH.sstep(0.3, 0.36, f) * SH.sstep(0.98, 0.9, f) * SH.sstep(26, 12, h) * SH.sstep(-260, -120, z - sh(x)));
+            H.lerp3(o, o, rock, SH.sstep(0.5, 0.85, sl)); H.lerp3(o, o, [0.9, 0.93, 0.97], SH.sstep(560, 660, h + 60 * N.fbm(x * 0.005, z * 0.005, 2))); H.lerp3(o, o, [0.4, 0.47, 0.56], SH.sstep(90, 420, h) * 0.5);
             const k = 0.82 + 0.36 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k;
           }
           o[3] = SH.sstep(0.5, 0.85, sl); o[4] = SH.sstep(560, 660, h + 60 * N.fbm(x * 0.005, z * 0.005, 2)); o[5] = 0;
@@ -195,7 +195,7 @@
       H.ribbon(K, Hf, [[-320, sh(-320) + 18], [-160, sh(-160) + 16], [0, sh(0) + 16], [160, sh(160) + 16], [320, sh(320) + 18]], { w: 4, h: 0.3, col: '#8a867c', lift: 0.15, step: 8, rail: false });
       W.scatter(env, {
         geo: fl.grass(7, '#d8c030'), count: 9000, bounds: [-700, 6, 700, 240], cells: 10, seed: 422, cast: false, mat: { sway: 0.22, trans: 0.4 },
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.9 || h > 12) return null; const strip = (x * 0.011 + 0.25 * Math.sin(z * 0.004)) % 1, f = strip < 0 ? strip + 1 : strip; if (f < 0.46 || f > 0.94) return null; return [x, h - 0.05, z, 1.3 + r() * 0.9, r() * 6.28, ...H.vary(r, 0.12), 1]; }
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.9 || h > 12) return null; const strip = (x * 0.011 + 0.25 * Math.sin(z * 0.004)) % 1, f = strip < 0 ? strip + 1 : strip; if (f < 0.34 || f > 0.92) return null; return [x, h - 0.05, z, 1.3 + r() * 0.9, r() * 6.28, ...H.vary(r, 0.12), 1]; }
       });
       W.birds(env, { count: 22, center: [-100, 30, -200], radius: 320, height: 20, speed: 0.1, size: 1.7 });
     }

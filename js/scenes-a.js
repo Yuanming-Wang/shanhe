@@ -325,13 +325,13 @@
       const pearl = (x, z) => {
         K.at(x, 1.4, z);
         K.cyl(12, 14, 22, 0, 0, 0, c('#a9a9b0'), M.city, 20);
-        K.add(new THREE.SphereGeometry(23, 24, 16), c('#5a3058'), M.lamp, X(0, 62, 0));
+        K.add(new THREE.SphereGeometry(23, 24, 16), c('#8a5a82'), M.city, X(0, 62, 0));
         K.cyl(6.5, 6.5, 232, 0, 22, 0, c('#a9a9b0'), M.city, 14);
-        K.add(new THREE.SphereGeometry(17, 20, 14), c('#5a3058'), M.lamp, X(0, 178, 0));
-        K.add(new THREE.SphereGeometry(10, 16, 12), c('#5a3058'), M.lamp, X(0, 252, 0));
+        K.add(new THREE.SphereGeometry(17, 20, 14), c('#8a5a82'), M.city, X(0, 178, 0));
+        K.add(new THREE.SphereGeometry(10, 16, 12), c('#8a5a82'), M.city, X(0, 252, 0));
         K.cyl(0.6, 2.2, 78, 0, 254, 0, c('#c8c8d0'), M.plain, 8);
         for (let k = 0; k < 3; k++) { const a = k / 3 * 6.2832 + 0.5; K.add(SH.prim.cylGeo(4, 4.6, 62, 10), c('#a9a9b0'), M.city, X(Math.cos(a) * 24, 0, Math.sin(a) * 24, 0, 1, 1, 1, Math.sin(a) * 0.36, -Math.cos(a) * 0.36)); }
-        for (let k = 0; k < 5; k++) K.add(new THREE.SphereGeometry(4.5, 10, 8), c('#6a3a62'), M.lamp, X(Math.cos(k * 1.2566) * 13, 96 + k * 28, Math.sin(k * 1.2566) * 13));
+        for (let k = 0; k < 5; k++) K.add(new THREE.SphereGeometry(4.5, 10, 8), c('#9a6a92'), M.city, X(Math.cos(k * 1.2566) * 13, 96 + k * 28, Math.sin(k * 1.2566) * 13));
         K.end();
       };
       pearl(330, -130);

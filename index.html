@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>山河 · 中国 — 标志性景观实时三维漫游</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--ink:#0c1416;--paper:#e8f1f1;--verm:#c23a2b;--amber:#ffb454;--kai:"KaiTi","STKaiti","Kaiti SC","AR PL UKai CN","Noto Serif CJK SC","Songti SC","SimSun",serif;--song:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;--hei:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif}
 *{box-sizing:border-box}
@@ -59,7 +60,7 @@ body.is-portal .hud,body.is-portal .dots,body.is-portal .bar,body.is-portal .too
 .hero-in{position:relative;z-index:2;max-width:1240px}
 .eyebrow{display:block;font-family:Georgia,"Times New Roman",serif;font-size:11px;letter-spacing:.62em;opacity:.85;margin-bottom:18px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .hero h1{margin:0;display:flex;align-items:flex-start;gap:clamp(14px,2vw,30px);font-family:var(--kai);font-weight:400;font-size:clamp(92px,17vw,250px);line-height:.9;letter-spacing:.06em;text-shadow:0 6px 60px rgba(0,0,0,.45)}
-.hero h1 .seal{display:inline-block;width:auto;height:auto;writing-mode:vertical-rl;font-size:clamp(20px,2.6vw,38px);line-height:1.15;letter-spacing:.2em;background:var(--verm);color:#fff5ea;padding:.42em .3em;border-radius:6px;margin-top:.5em;box-shadow:0 10px 40px rgba(194,58,43,.42);text-shadow:none}
+.hero h1 .cn{display:inline-block;writing-mode:vertical-rl;font-family:var(--song);font-size:clamp(18px,2.2vw,32px);line-height:1.2;letter-spacing:.42em;color:#e3c78e;margin-top:.55em;padding-left:.55em;border-left:1px solid rgba(227,199,142,.6);text-shadow:0 2px 18px rgba(0,0,0,.6)}
 .hero .lead{margin:26px 0 0;max-width:36em;font-size:clamp(15px,1.25vw,19px);line-height:2;letter-spacing:.08em;opacity:.94;text-shadow:0 1px 16px rgba(0,0,0,.55)}
 .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
 .btn{font-size:13px;letter-spacing:.32em;padding:15px 30px;border-radius:40px;border:1px solid rgba(244,239,230,.55);color:#f4efe6;transition:background .25s,transform .25s,box-shadow .25s}
@@ -134,6 +135,10 @@ body.shot{overflow:hidden}
 #veil.dim i::before,#veil.dim i::after{transform:none}
 #titlecard{position:fixed;inset:0;z-index:33;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;visibility:hidden;text-shadow:0 2px 34px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.5);padding:0 24px}
 #titlecard.on{opacity:1;visibility:visible}
+#titlecard::before,#titlecard::after{content:"";position:absolute;width:clamp(40px,6vw,84px);height:clamp(40px,6vw,84px);border:1px solid rgba(216,182,118,.55);opacity:0}
+#titlecard::before{left:clamp(18px,4vw,56px);top:clamp(18px,4vw,56px);border-right:0;border-bottom:0}
+#titlecard::after{right:clamp(18px,4vw,56px);bottom:clamp(18px,4vw,56px);border-left:0;border-top:0}
+#titlecard.on::before,#titlecard.on::after{opacity:1;transition:opacity 1.2s .3s ease}
 #titlecard.out{opacity:0;transition:opacity .9s ease}
 #titlecard .tc-no{font-size:13px;letter-spacing:.6em;text-indent:.6em;color:var(--amber);margin-bottom:20px;opacity:0}
 #titlecard .tc-name{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(64px,12.5vw,176px);letter-spacing:.2em;text-indent:.2em;line-height:1.05}
@@ -160,28 +165,31 @@ body.shot{overflow:hidden}
 @keyframes tcIn{to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes tcUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes tcLine{to{transform:scaleX(1)}}
-#preload{position:fixed;inset:0;z-index:60;background:#0c1416;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s ease,visibility 1s;overflow:hidden}
+#preload{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 42%,#131c2b 0%,#0a0f18 46%,#05070b 100%);display:flex;align-items:center;justify-content:center;transition:opacity 1.2s ease,visibility 1.2s,transform 1.4s cubic-bezier(.6,0,.2,1),filter 1.2s ease;overflow:hidden;color:#efe6d2}
+#preload::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(216,182,118,.5) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.35) 0 .8px,transparent 1.3px);background-size:170px 170px,113px 113px;background-position:0 0,60px 40px;opacity:.35;animation:plDust 24s linear infinite;pointer-events:none}
+@keyframes plDust{from{background-position:0 0,60px 40px}to{background-position:34px -170px,20px -113px}}
+#preload::after{content:"";position:absolute;inset:clamp(14px,2.4vw,34px);border:1px solid rgba(216,182,118,.22);pointer-events:none}
+#preload .pl-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;transition:opacity .7s ease,transform .9s cubic-bezier(.6,0,.2,1)}
 #ext{position:fixed;left:0;right:0;bottom:0;top:64px;z-index:19;background:#0c1416;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s}
 #ext.on{opacity:1;visibility:visible}
 #ext iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0c1416}
-#preload.off{opacity:0;visibility:hidden;pointer-events:none}
-#preload .pl-seal{position:relative;width:56px;height:56px;background:var(--verm);color:#fff5ea;font-family:var(--kai);font-size:33px;line-height:56px;text-align:center;border-radius:6px;box-shadow:0 6px 34px rgba(194,58,43,.38);animation:plSeal 1.5s cubic-bezier(.2,.7,.2,1) both}
-#preload .pl-seal::after{content:"";position:absolute;inset:-9px;border:1px solid rgba(232,190,120,.55);border-radius:10px;animation:plRing 2.4s ease-out infinite}
-@keyframes plRing{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(1.8)}}
-#preload::before{content:"";position:absolute;width:120vmin;height:120vmin;border-radius:50%;background:radial-gradient(circle,rgba(232,190,120,.11),transparent 62%);animation:plHalo 6s ease-in-out infinite alternate;pointer-events:none}
-@keyframes plHalo{from{transform:scale(.8) rotate(0)}to{transform:scale(1.15) rotate(40deg)}}
-#preload h1{margin:28px 0 0;font-family:var(--kai);font-weight:400;font-size:clamp(44px,8vw,100px);letter-spacing:.3em;text-indent:.3em;animation:tcUp 1.2s .2s cubic-bezier(.2,.7,.2,1) both}
-#preload h1 em{font-style:normal;color:var(--verm);font-size:.34em;vertical-align:.9em;margin-left:-.1em;letter-spacing:.1em}
-#preload p{margin:24px 0 0;font-size:12px;letter-spacing:.5em;text-indent:.5em;opacity:0;animation:tcUp 1s .7s both}
-#preload p + p{margin-top:12px;font-size:11px;color:rgba(232,241,241,.62);animation-delay:1s}
-#preload p b,#preload p i,#preload p span{font-family:Georgia,"Times New Roman",serif;font-size:15px;letter-spacing:.1em;font-variant-numeric:tabular-nums}
-#preload p b{font-weight:400;color:var(--amber);margin:0 .3em 0 .1em}
-#preload p i{font-style:normal;opacity:.5;margin-right:.3em}
-#preload small{font-family:Georgia,"Times New Roman",serif;font-size:10px;letter-spacing:.7em;text-indent:.7em;margin-bottom:26px;opacity:0;animation:tcUp 1s .1s both}
-#preload .pl-bar{width:min(260px,50vw);height:1px;background:rgba(232,241,241,.14);margin-top:30px;overflow:hidden}
-#preload .pl-bar b{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--amber),transparent);animation:plBar 1.3s linear infinite}
-@keyframes plBar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
-@keyframes plSeal{from{opacity:0;transform:scale(1.7) rotate(-9deg)}to{opacity:1;transform:none}}
+#preload.off{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.06);filter:blur(14px)}
+#preload.off .pl-in{opacity:0;transform:translateY(-26px)}
+#preload .pl-mark{width:46px;height:46px;color:#d8b676;opacity:0;animation:plIn 1.4s .1s cubic-bezier(.2,.7,.2,1) both}
+#preload .pl-mark path,#preload .pl-mark circle{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:220;stroke-dashoffset:220;animation:plDraw 2.4s .3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes plDraw{to{stroke-dashoffset:0}}
+#preload small{font-family:Georgia,"Times New Roman",serif;font-size:10px;letter-spacing:.72em;text-indent:.72em;margin-top:26px;color:#d8b676;opacity:0;animation:plIn 1.1s .5s both}
+#preload h1{margin:22px 0 0;font-family:var(--song);font-weight:400;font-size:clamp(34px,5.6vw,78px);letter-spacing:.22em;text-indent:.22em;line-height:1.3;opacity:0;animation:plIn 1.5s .8s cubic-bezier(.2,.7,.2,1) both}
+#preload .pl-bar{width:min(340px,56vw);height:1px;background:rgba(239,230,210,.16);margin-top:38px;position:relative;opacity:0;animation:plIn 1s 1.2s both}
+#preload .pl-bar b{position:absolute;left:0;top:-.5px;height:2px;width:100%;background:linear-gradient(90deg,rgba(216,182,118,.2),#e9cf9a);transform-origin:0 50%;transform:scaleX(.04);transition:transform .6s cubic-bezier(.3,0,.2,1)}
+#preload .pl-bar b::after{content:"";position:absolute;right:-3px;top:-2px;width:5px;height:5px;border-radius:50%;background:#f3dfb0;box-shadow:0 0 12px 2px rgba(243,223,176,.7)}
+#preload p{margin:20px 0 0;font-size:12px;letter-spacing:.5em;text-indent:.5em;color:rgba(239,230,210,.78);min-height:1.6em;transition:opacity .35s;animation:plIn 1s 1.5s backwards}
+#preload p.swap{opacity:0}
+#preload .pl-num{margin-top:12px;font-size:11px;letter-spacing:.3em;color:rgba(239,230,210,.5);animation-delay:1.8s}
+#preload .pl-num b,#preload .pl-num i,#preload .pl-num span{font-family:Georgia,"Times New Roman",serif;font-size:13px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+#preload .pl-num b{font-weight:400;color:#d8b676;margin-right:.3em}
+#preload .pl-num i{font-style:normal;opacity:.5;margin-right:.3em}
+@keyframes plIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 body.shot #veil,body.shot #titlecard,body.shot #preload{display:none}
 @media (max-width:760px){#titlecard .tc-no{font-size:11px}#titlecard .tc-region{font-size:11px}}
 body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,body.shot .loader,body.shot .toast,body.shot .cta,body.shot .scrollhint{display:none}
@@ -210,10 +218,10 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,b
     <div class="hero-bg" id="heroBg"><img class="on" src="assets/hero/huangshan.jpg" alt="黄山"><img loading="lazy" src="assets/hero/huangguoshu.jpg" alt="黄果树"><img loading="lazy" src="assets/hero/zhufeng.jpg" alt="珠穆朗玛"><img loading="lazy" src="assets/hero/guilin.jpg" alt="桂林"></div>
     <div class="hero-in">
       <span class="eyebrow">SHANHE · LANDSCAPE OF CHINA · REAL-TIME 3D</span>
-      <h1><span class="t1">山河</span><span class="seal">中国</span></h1>
+      <h1><span class="t1">山河</span><span class="cn">中国</span></h1>
       <p class="lead">三十二处中国标志性景观，以真实高程与实景照片为蓝本，在浏览器里实时生成。选一处，走进去。</p>
       <div class="cta-row"><button id="btnStart" class="btn primary" type="button">开始巡礼 ›</button><button id="btnRand" class="btn ghost" type="button">随机一景</button></div>
-      <dl class="stats"><div><dt>景观</dt><dd>32</dd></div><div><dt>真实高程</dt><dd>32</dd></div><div><dt>卫星影像</dt><dd>31</dd></div><div><dt>扫描贴图</dt><dd>5</dd></div><div><dt>地理分区</dt><dd>8</dd></div></dl>
+      <dl class="stats"><div><dt>景观</dt><dd>32</dd></div><div><dt>真实高程</dt><dd>32</dd></div><div><dt>卫星影像</dt><dd>32</dd></div><div><dt>扫描贴图</dt><dd>5</dd></div><div><dt>地理分区</dt><dd>8</dd></div></dl>
     </div>
     <div class="hero-strip" id="heroStrip"><button type="button" class="on" data-id="huangshan"><img loading="lazy" src="assets/thumbs/huangshan.jpg" alt="黄山"><span>01 · 黄山</span></button><button type="button" data-id="huangguoshu"><img loading="lazy" src="assets/thumbs/huangguoshu.jpg" alt="黄果树"><span>02 · 黄果树</span></button><button type="button" data-id="zhufeng"><img loading="lazy" src="assets/thumbs/zhufeng.jpg" alt="珠穆朗玛"><span>03 · 珠穆朗玛</span></button><button type="button" data-id="guilin"><img loading="lazy" src="assets/thumbs/guilin.jpg" alt="桂林"><span>04 · 桂林</span></button></div>
   </header>
@@ -260,7 +268,7 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,b
 <div id="ext"><iframe id="extFrame" title="江南 · 烟雨" allow="autoplay; fullscreen"></iframe></div>
 <div id="veil"><img id="veilImg" alt=""><i></i></div>
 <div id="titlecard"><span class="tc-en">Shanhe · Landscape of China</span><span class="tc-no" id="tcNo"></span><h2 class="tc-name" id="tcName"></h2><i class="tc-line"></i><p class="tc-sub" id="tcSub"></p><p class="tc-region" id="tcRegion"></p><p class="tc-poem" id="tcPoem"></p><p class="tc-status">正在铺开光影<b></b></p></div>
-<div id="preload"><small>SHANHE · A MOMENT BEFORE THE LIGHT</small><span class="pl-seal">山</span><h1>山河<em>中国</em></h1><p>让光，慢慢抵达。</p><p>正在迎接 <b id="plNow">00</b><i>/</i><span id="plAll">32</span> 处风景</p><div class="pl-bar"><b></b></div></div>
+<div id="preload"><div class="pl-in"><svg class="pl-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M5 50 L23 21 L32 35 L41 15 L59 50"/><circle cx="49" cy="11" r="3.4"/></svg><small>SHANHE · A MOMENT BEFORE THE LIGHT</small><h1>让山河，慢慢抵达。</h1><div class="pl-bar"><b id="plBar"></b></div><p id="plMsg">正在铺开三十二处风景的卷轴</p><p class="pl-num"><b id="plNow">00</b><i>/</i><span id="plAll">32</span></p></div></div>
 <div class="nogl" id="nogl"></div>
 <div id="scroll"></div>
 <script src="vendor/three.min.js"></script>

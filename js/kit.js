@@ -409,11 +409,11 @@
     }
     /* ---- tall karst pillar with flat-ish top (zhangjiajie / guilin) ---- */
     pillar(o) {
-      const r = o.r || 20, h = o.h || 160, rings = 14, seg = 14, pos = [], uv = [], idx = [], seed = o.seed || 0;
+      const r = o.r || 20, h = o.h || 160, rings = 22, seg = 18, pos = [], uv = [], idx = [], seed = o.seed || 0;
       for (let j = 0; j <= rings; j++) {
         const t = j / rings, prof = (0.75 + 0.25 * Math.sin(t * 3.1 + seed)) * (1 - 0.35 * Math.pow(t, 3)) * (t < 0.06 ? 0.75 + t * 4 : 1);
         for (let i = 0; i <= seg; i++) {
-          const a = i / seg * 6.2832, nz = 1 + 0.32 * N.simplex(Math.cos(a) * 1.3 + seed, Math.sin(a) * 1.3 + t * 2.6) + 0.14 * N.simplex(Math.cos(a) * 4 + seed, Math.sin(a) * 4 + t * 7);
+          const a = i / seg * 6.2832, nz = 1 + 0.32 * N.simplex(Math.cos(a) * 1.3 + seed, Math.sin(a) * 1.3 + t * 2.6) + 0.14 * N.simplex(Math.cos(a) * 4 + seed, Math.sin(a) * 4 + t * 7) + 0.07 * N.simplex(Math.cos(a) * 9 + seed * 2, Math.sin(a) * 9 + t * 24);
           const rr = r * prof * nz * (i === seg ? 1 : 1);
           pos.push(Math.cos(a) * rr, t * h, Math.sin(a) * rr); uv.push(a * r, t * h * 0.6);
         }

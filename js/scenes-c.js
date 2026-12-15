@@ -7,24 +7,24 @@
   SH.scn({
     id: 'guilin', name: '桂林', sub: '漓江', region: '广西 · 桂林', lat: 25.27, lon: 110.29,
     poem: '江作青罗带，山如碧玉簪', prose: '千峰环野立，一水抱城流。竹筏划开青罗带一样的江面，鸬鹚立在筏头，晨雾从峰林间缓缓升起。',
-    atmo: A('morning', { sun: [14, 21], fog: [0.00022, 0.005, 0, 0.00002], cover: 0.3, rays: 0.6, grade: { contrast: 1.06, sat: 1.1, tint: '#f4f8ee' } }),
+    atmo: A('morning', { sun: [14, 21], fog: [0.0003, 0.005, 0, 0.00003], cover: 0.3, rays: 0.6, grade: { contrast: 1.06, sat: 1.0, tint: '#f4f8ee' } }),
     shadowC: [0, 0, 0], shadowR: 700, drift: 0.7, clear: 2.6, ao: 4,
     path: [[-640, 26, 30, -200, 22, 0, 46], [-360, 9, -8, 0, 24, 10, 46], [-120, 5, 14, 200, 30, -10, 48], [140, 7, 4, 420, 36, -30, 48], [420, 60, -40, 0, 20, 0, 52]],
     build: function* (env) {
       const zc = x => 60 * Math.sin(x * 0.0035), rnd = H.rng(181), hills = [];
-      for (let k = 0; k < 90; k++) { const x = -1400 + rnd() * 2800, z = -1400 + rnd() * 2800; if (Math.abs(z - zc(x)) < 110) continue; hills.push([x, z, 80 + rnd() * 140, 90 + rnd() * 200]); }
+      for (let k = 0; k < 170; k++) { const x = -1500 + rnd() * 3000, z = -1500 + rnd() * 3000; if (Math.abs(z - zc(x)) < 130) continue; hills.push([x, z, 60 + rnd() * 110, 70 + rnd() * 170]); }
       const height = (x, z) => {
         let h = 1.5 + 0.8 * N.fbm(x * 0.01, z * 0.01, 2);
-        for (let k = 0; k < hills.length; k++) { const q = hills[k], d = Math.hypot(x - q[0], z - q[1]); if (d < q[2]) h = Math.max(h, 1.5 + q[3] * Math.pow(1 - d / q[2], 0.72) * (0.85 + 0.3 * N.fbm(x * 0.012, z * 0.012, 3))); }
+        for (let k = 0; k < hills.length; k++) { const q = hills[k], d = Math.hypot(x - q[0], z - q[1]); if (d < q[2]) h = Math.max(h, 1.5 + q[3] * Math.pow(1 - Math.pow(d / q[2], 2.2), 0.8) * (0.62 + 0.76 * N.fbm(x * 0.02, z * 0.02, 4))); }
         return SH.lerp(-3, h, SH.sstep(40, 62, Math.abs(z - zc(x))));
       };
-      const grass = H.rgb('#4f7a36'), dark = H.rgb('#35592c'), rock = H.rgb('#8a8a7a'), sand = H.rgb('#b9b08a'), pad = H.rgb('#9ab04a'), mud = H.rgb('#4d4a3c');
+      const grass = H.rgb('#3a5a2a'), dark = H.rgb('#28431f'), rock = H.rgb('#a9a89c'), sand = H.rgb('#b9b08a'), pad = H.rgb('#8a9a48'), mud = H.rgb('#4d4a3c'), f1 = H.rgb('#b7ad55'), f2 = H.rgb('#7f9440'), f3 = H.rgb('#5d7a36');
       yield* W.terrain(env, {
         size: 3200, res: 448, mesh: 384, height, sun: H.sun(env.def.atmo), surf: [0, 0.6, 0.01, 1.3],
         paint: (x, z, h, sl, nx, ny, nz, o) => {
           if (h < 0.3) H.set(o, mud, 0.85 + 0.3 * N.vnoise(x * 0.06, z * 0.06));
-          else if (h < 3) { H.lerp3(o, pad, sand, SH.sstep(0.4, 0.6, N.vnoise(x * 0.02, z * 0.02))); }
-          else { H.lerp3(o, grass, dark, SH.sstep(0.3, 0.7, N.fbm(x * 0.01, z * 0.01, 3) * 0.5 + 0.5)); H.lerp3(o, o, rock, SH.sstep(0.55, 0.9, sl)); }
+          else if (h < 3) { const fx = Math.floor(x / 46 + 0.3 * N.vnoise(x * 0.004, z * 0.004)), fz = Math.floor(z / 34), fv = N.vnoise(fx * 3.7 + 1.3, fz * 5.1 + 2.1); H.lerp3(o, pad, fv > 0.62 ? f1 : fv > 0.3 ? f2 : f3, 0.85); H.lerp3(o, o, sand, SH.sstep(0.55, 0.75, N.vnoise(x * 0.02, z * 0.02)) * 0.6); }
+          else { H.lerp3(o, grass, dark, SH.sstep(0.3, 0.7, N.fbm(x * 0.01, z * 0.01, 3) * 0.5 + 0.5)); H.lerp3(o, o, rock, SH.sstep(0.56, 0.8, sl)); }
           const k = 0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; o[3] = SH.sstep(0.45, 0.85, sl); o[4] = 0; o[5] = 0;
         }
       });
@@ -37,8 +37,8 @@
       b2.position.set(190, 0, zc(190) + 16); b2.rotation.y = 0.2;
       env.onUpdate(t => { const x = -420 + ((t * 1.5) % 300); b1.position.set(x, 0.03 * Math.sin(t * 1.2), zc(x) - 12); b1.rotation.y = Math.atan2(zc(x + 5) - zc(x - 5), 10); });
       W.scatter(env, {
-        geo: fl.broadleaf(4, '#3f6b2c'), count: 2600, bounds: [-1400, -1400, 1400, 1400], cells: 10, seed: 182,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 3 || H.slope(Hf, x, z, 4) > 1.3) return null; return [x, h - 0.4, z, 9 + r() * 10, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
+        geo: fl.broadleaf(4, '#2f5224'), count: 12000, bounds: [-1500, -1500, 1500, 1500], cells: 16, seed: 182,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 3 || H.slope(Hf, x, z, 4) > 1.7) return null; return [x, h - 0.4, z, 6 + r() * 7, r() * 6.28, ...H.vary(r, 0.14), env.shadeAt(x, z)]; }
       });
       W.scatter(env, {
         geo: fl.bamboo(), count: 500, bounds: [-800, -300, 800, 300], cells: 8, seed: 183, mat: { sway: 0.07, trans: 0.5 },
@@ -53,32 +53,32 @@
   SH.scn({
     id: 'zhangjiajie', name: '张家界', sub: '奇峰', region: '湖南 · 张家界', lat: 29.32, lon: 110.43,
     poem: '三千奇峰拔地起，八百秀水绕山流', prose: '石英砂岩的峰林像刀剑一样从谷底刺向天空，峰顶的松树悬在云雾之上。风吹过峡谷，雾海在石柱之间翻涌。',
-    atmo: A('morning', { sun: [41, 24], fog: [0.0001, 0.003, 200, 0.000012], cover: 0.35, rays: 0.8, grade: { contrast: 1.1, sat: 1.08, tint: '#f6f8f0' } }),
+    atmo: A('morning', { sun: [41, 24], fog: [0.00022, 0.003, 200, 0.00002], cover: 0.6, rays: 0.5, grade: { contrast: 1.06, sat: 0.96, tint: '#f2f4f0' } }),
     shadowC: [0, 200, 0], shadowR: 1000, drift: 1.0, clear: 9, ao: 5, aoK: 0.8,
     path: [[-640, 300, 440, 0, 230, 0, 46], [-320, 250, 280, 60, 240, -40, 48], [-60, 215, 140, 140, 260, -120, 50], [200, 270, -60, 300, 250, -260, 50], [540, 400, -320, 0, 230, 0, 54]],
     build: function* (env) {
       const height = (x, z) => 24 + 110 * N.ridged(x * 0.0009 + 2, z * 0.0009 + 4, 5) + 16 * N.fbm(x * 0.004, z * 0.004, 3) - 26 * SH.sstep(60, 10, Math.abs(x - 80 * Math.sin(z * 0.003)));
-      const rock = H.rgb('#8a7a66'), veg = H.rgb('#3f5f30');
+      const rock = H.rgb('#857c6c'), veg = H.rgb('#2f4a26');
       yield* W.terrain(env, {
         size: 3000, res: 448, mesh: 384, height, sun: H.sun(env.def.atmo), surf: [0, 1, 0.012, 1.4], shadowSteps: 56,
-        paint: (x, z, h, sl, nx, ny, nz, o) => { H.lerp3(o, rock, veg, SH.sstep(0.5, 0.25, sl) * (0.5 + 0.5 * N.fbm(x * 0.01, z * 0.01, 3))); const k = 0.78 + 0.44 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; o[3] = 1; o[4] = 0; o[5] = 0; }
+        paint: (x, z, h, sl, nx, ny, nz, o) => { H.lerp3(o, rock, veg, SH.sstep(0.62, 0.34, sl) * (0.65 + 0.35 * N.fbm(x * 0.01, z * 0.01, 3))); const k = 0.78 + 0.44 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; o[3] = 1; o[4] = 0; o[5] = 0; }
       });
       W.water(env, { level: 0, color: '#2f5a4a', absorb: [0.34, 0.14, 0.2], scale: 1 / 20, chop: 0.12, flow: 0.03 });
       W.sky(env, { cirrus: 0.35 });
       W.clouds(env, { base: 50, top: 150, scale: 3600, density: 0.03, fog: 0.00003, bright: 1.25, cover: 0.7, relief: 0.85 });
       const K = W.kit(env), Hf = env.heightAt, rnd = H.rng(191);
-      for (let k = 0; k < 84; k++) {
-        const x = -1150 + rnd() * 2300, z = -1150 + rnd() * 2300, r = 13 + rnd() * 24, h = 150 + Math.pow(rnd(), 1.5) * 290;
+      for (let k = 0; k < 150; k++) {
+        const x = -1150 + rnd() * 2300, z = -1150 + rnd() * 2300, r = 16 + rnd() * 30, h = 130 + Math.pow(rnd(), 1.5) * 270;
         if (Math.abs(x - 80 * Math.sin(z * 0.003)) < 70 || Math.hypot(x, z) < 90) continue;
         const y = Hf(x, z) - 6;
-        K.pillar({ x, y, z, r, h, seed: k * 1.7, col: ['#9a8468', '#8f7a60', '#a59074', '#86725c'][k % 4], lean: (rnd() - 0.5) * 0.05 });
-        for (let t = 0; t < 3; t++) { const a = rnd() * 6.28, rr = rnd() * r * 0.45; K.add(fl.pine(), white, M.plain, X(x + Math.cos(a) * rr, y + h * 1.0, z + Math.sin(a) * rr, rnd() * 6.28, 7 + rnd() * 7)); }
+        K.pillar({ x, y, z, r, h, seed: k * 1.7, col: ['#8d8372', '#7f7667', '#968c7b', '#756d60'][k % 4], lean: (rnd() - 0.5) * 0.05 });
+        for (let t = 0; t < 7; t++) { const a = rnd() * 6.28, rr = rnd() * r * 0.7; K.add(fl.pine(), white, M.plain, X(x + Math.cos(a) * rr, y + h * 1.0 - rnd() * h * 0.12, z + Math.sin(a) * rr, rnd() * 6.28, 6 + rnd() * 7)); }
       }
       W.scatter(env, {
-        geo: fl.pine(), count: 1300, bounds: [-1300, -1300, 1300, 1300], cells: 10, seed: 192,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 6 || H.slope(Hf, x, z, 4) > 1.1) return null; return [x, h - 0.4, z, 9 + r() * 9, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
+        geo: fl.pine(), count: 5000, bounds: [-1400, -1400, 1400, 1400], cells: 14, seed: 192,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 6 || H.slope(Hf, x, z, 4) > 1.5) return null; return [x, h - 0.4, z, 6 + r() * 7, r() * 6.28, ...H.vary(r, 0.12), env.shadeAt(x, z)]; }
       });
-      W.mist(env, { count: 30, bounds: [-1200, -1200, 1200, 1200], y: 105, jitter: 40, size: [110, 240], opacity: 0.1, drift: [2, 0.6], fixed: true });
+      W.mist(env, { count: 46, bounds: [-1200, -1200, 1200, 1200], y: 105, jitter: 40, size: [110, 240], opacity: 0.28, drift: [2, 0.6], fixed: true });
       W.birds(env, { count: 16, center: [0, 420, 0], radius: 500, height: 120, speed: 0.06, size: 3 });
     }
   });

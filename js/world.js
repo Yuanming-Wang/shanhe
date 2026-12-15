@@ -200,7 +200,7 @@
       float topH = mix(1.0, 0.3 + 0.7 * smoothstep(0.2, 0.8, n.g), uRelief), fw = mix(0.58, 0.17, uRelief);
       float d = clamp((n.r - (1.0 - cover)) / cover, 0.0, 1.0) * smoothstep(0.0, 0.1, h) * smoothstep(topH, topH - fw, h);
       if (d <= 0.0) return 0.0;
-      if (!cheap) { float det = textureLod(tNoise3, q * 5.3 + uCloudOff * 2.0, lod).b; d = clamp((d - det * 0.34 * (1.0 - 0.5 * h)) / (1.0 - det * 0.34 * (1.0 - 0.5 * h)), 0.0, 1.0); }
+      if (!cheap) { float det = textureLod(tNoise3, q * 5.3 + uCloudOff * 2.0, lod).b; d = clamp((d - det * 0.46 * (1.0 - 0.5 * h)) / (1.0 - det * 0.46 * (1.0 - 0.5 * h)), 0.0, 1.0); }
       return d * uCloud.w;
     }
     void main(){
@@ -260,8 +260,8 @@
       setAtmo(a) {
         uniforms.uCloud.value.z = o.cover ?? a.cover;
         const hi = U.uAmbSky.value, lo = U.uAmbGround.value, b = o.bright || 1, sun = U.uSunCol.value, lum = (hi.r + hi.g + hi.b) / 3;
-        const hi2 = new THREE.Color(lum, lum, lum).lerp(hi, 0.55).multiplyScalar(1.9 * b).add(sun.clone().multiplyScalar(0.05 * b));
-        const lo2 = lo.clone().lerp(hi, 0.6).multiplyScalar(1.35 * b).add(sun.clone().multiplyScalar(0.03 * b));
+        const hi2 = new THREE.Color(lum, lum, lum).lerp(hi, 0.55).multiplyScalar(1.25 * b).add(sun.clone().multiplyScalar(0.05 * b));
+        const lo2 = lo.clone().lerp(hi, 0.6).multiplyScalar(0.8 * b).add(sun.clone().multiplyScalar(0.03 * b));
         uniforms.uCloudAmbHi.value.copy(hi2);
         uniforms.uCloudAmbLo.value.copy(lo2);
         uniforms.uCloudLit.value.copy(sun).multiplyScalar(0.3).add(hi2.clone().multiplyScalar(0.7));
@@ -316,11 +316,11 @@
         float lum = dot(vCol, vec3(0.3, 0.55, 0.15));
         vec3 rk = mix(vec3(lum), vCol, mix(0.68, 0.85, rock)) * vec3(0.92, 0.89, 0.86);
         float sr = vnoise(vec2(vW.y * 0.23 + n0 * 1.6, dot(p, vec2(0.012, 0.008))));
-        float sv = vnoise(vec2(dot(p, vec2(0.71, 0.7)) * 0.8, vW.y * 0.045));
+        float sv = vnoise(vec2(dot(p, vec2(0.71, 0.7)) * 0.13, vW.y * 0.02));
         float cf = 1.0 / (1.0 + dist * 0.0045);
-        rk *= mix(0.86, 0.72 + 0.3 * sr + 0.2 * (sv - 0.5), cf);
+        rk *= mix(0.86, 0.74 + 0.3 * sr + 0.12 * (sv - 0.5), cf);
         alb = mix(alb, rk, steep * 0.8);
-        dn += vec3(sv - 0.5, (sr - 0.5) * 0.7, sv - 0.5) * 1.1 * steep * cf;
+        dn += vec3(sv - 0.5, (sr - 0.5) * 0.7, sv - 0.5) * 0.6 * steep * cf;
       }
       /* paving: running-bond stone slabs */
       if (vExt > 0.01) {
@@ -357,9 +357,9 @@
         if (kf > 0.0) {
           float m0 = vnoise(p * 0.011 + 2.7), m00 = vnoise(p * 0.0042 + 8.3);
           dnF += (vec3(m0 - vnoise((p + vec2(5.0, 0.0)) * 0.011 + 2.7), 0.0, m0 - vnoise((p + vec2(0.0, 5.0)) * 0.011 + 2.7)) * (6.0 / 5.0) * a0
-                + vec3(m00 - vnoise((p + vec2(12.0, 0.0)) * 0.0042 + 8.3), 0.0, m00 - vnoise((p + vec2(0.0, 12.0)) * 0.0042 + 8.3)) * (9.0 / 12.0) * a00) * kf * 1.8;
+                + vec3(m00 - vnoise((p + vec2(12.0, 0.0)) * 0.0042 + 8.3), 0.0, m00 - vnoise((p + vec2(0.0, 12.0)) * 0.0042 + 8.3)) * (9.0 / 12.0) * a00) * kf * 1.1;
           float gul = 1.0 - smoothstep(0.0, 0.22, abs(m0 - 0.5) * 2.0);
-          alb *= 1.0 + ((m0 - 0.5) * 0.26 * a0 + (m00 - 0.5) * 0.18 * a00 - gul * 0.28 * a0) * kf;
+          alb *= 1.0 + ((m0 - 0.5) * 0.26 * a0 + (m00 - 0.5) * 0.18 * a00 - gul * 0.1 * a0) * kf;
         }
         dn += d2 * k2;
         alb *= 1.0 + ((m1 - 0.5) * 0.16 * a1 + (m2 - 0.5) * 0.12 * a2 + (m3 - 0.5) * 0.08 * a3) * k2;
@@ -413,11 +413,11 @@
         /* real land cover (Sentinel-2 cloudless) wherever the real elevation shapes the land; the scans still supply the fine detail */
         vec2 satUv = (vW.xz - uSat.xy) * uSat.z + 0.5;
         float satR = length(vW.xz - uSatC.xy) * uSatC.z;
-        if (satUv.x > 0.004 && satUv.x < 0.996 && satUv.y > 0.004 && satUv.y < 0.996 && satR > 0.4) {
+        if (satUv.x > 0.004 && satUv.x < 0.996 && satUv.y > 0.004 && satUv.y < 0.996 && satR > 0.24) {
           vec3 satC = texture2D(tSat, satUv).rgb; satC = satC * satC * (0.6 + 0.4 * satC);
           float satL = dot(satC, vec3(0.3, 0.55, 0.15));
           float satWet = smoothstep(0.015, 0.05, satC.b - max(satC.r, satC.g * 0.9)) * (1.0 - smoothstep(0.10, 0.22, satL));
-          float satW = smoothstep(0.4, 0.8, satR) * smoothstep(140.0, 520.0, dist) * (1.0 - satWet) * 0.85;
+          float satW = smoothstep(0.24, 0.6, satR) * smoothstep(70.0, 380.0, dist) * (1.0 - satWet) * 0.9;
           alb = mix(alb, alb * 0.25 + satC * 1.15 * mix(vec3(1.0), satDet, 0.45), satW);
         }
       }
@@ -450,15 +450,15 @@
     if (dem && env.def && env.def.path) for (let i = 0; i + 1 < env.def.path.length; i++) { const a = env.def.path[i], b = env.def.path[i + 1], dx = b[0] - a[0], dz = b[2] - a[2]; segs.push([a[0], a[2], dx, dz, 1 / (dx * dx + dz * dz || 1)]); }
     /* real elevation shapes everything outside the hand-built core; the camera corridor keeps the designed heights so the fly-through never clips into a hill */
     const hf = dem ? (x, z) => {
-      const h = hf0(x, z), r = Math.hypot(x - cx, z - cz) / half; if (r < 0.3) return h;
-      let w = SH.sstep(0.3, 0.8, r);
+      const h = hf0(x, z), r = Math.hypot(x - cx, z - cz) / half; if (r < 0.2) return h;
+      let w = SH.sstep(0.2, 0.62, r);
       if (segs.length) {
         let d2 = 1e12;
         for (const s of segs) { let t = ((x - s[0]) * s[2] + (z - s[1]) * s[3]) * s[4]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - s[0] - s[2] * t, ez = z - s[1] - s[3] * t; d2 = Math.min(d2, ex * ex + ez * ez); }
         w *= SH.sstep(70, 260, Math.sqrt(d2));
       }
       if (w <= 0) return h;
-      return h + w * Math.max(-40, Math.min(420, SH.demAt(id, x, z))) * pc.k;
+      return h + w * Math.max(-60, Math.min(900, SH.demAt(id, x, z))) * pc.k;
     } : hf0;
     for (let j = 0; j < N; j++) {
       const z = cz - half + j * cell;

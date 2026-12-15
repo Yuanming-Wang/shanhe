@@ -150,7 +150,7 @@
 ).end();
  }
       W.scatter(env, {
-        geo: fl.conifer(5), count: 900, bounds: [-900, -300, 900, 900], cells: 9, seed: 282,        place: (x, z, r) => {
+        geo: fl.conifer(5, '#86b884'), count: 900, bounds: [-900, -300, 900, 900], cells: 9, seed: 282,        place: (x, z, r) => {
  const h = Hf(x, z);
  if (h > 150 || h < 0.4 || H.slope(Hf, x, z, 4) > 0.8) return null;
  return [x, h - 0.4, z, 7 + r() * 8, r() * 6.28, ...H.vary(r, 0.18), env.shadeAt(x, z)];
@@ -552,8 +552,8 @@
   /* ============ 35 珠峰 · 日照金山 ============ */
   SH.scn({
     id: 'zhufeng', name: '珠穆朗玛', sub: '日照金山', region: '西藏 · 日喀则', lat: 27.99, lon: 86.93,    poem: '世界第一高峰，日照金山', prose: '黎明前的绒布寺还在阴影里，珠峰的金字塔形峰顶已经被第一缕阳光点燃。冰川从峰下缓缓流过，经幡在五千米的风中猎猎作响。',    atmo: A('dawn', {
- skyK: 9, sun: [96, 6], fog: [0.00003, 0.0012, 0, 0.000005], cover: 0.2, rays: 0.7, sunCol: '#ffb060', sunInt: 7.5, exposure: 1.1, zenith: '#1a3a7a', grade: {
- contrast: 1.12, sat: 1.14, tint: '#fff0dc' }
+ skyK: 9, sun: [96, 6], fog: [0.00003, 0.0012, 0, 0.000005], cover: 0.2, rays: 0.7, sunCol: '#ffc48a', sunInt: 5.6, exposure: 1.15, zenith: '#1a3a7a', grade: {
+ contrast: 1.1, sat: 1.0, tint: '#fff6ec' }
  }
 ),    shadowC: [0, 300, -300], shadowR: 1500, drift: 0.8, clear: 10, ao: 4, aoK: 0.8,    path: [[-420, 60, 1500, 0, 620, -700, 44], [-200, 40, 1250, 0, 640, -700, 44], [0, 30, 1050, 0, 660, -700, 46], [200, 60, 950, 60, 680, -700, 48], [420, 160, 1150, 0, 620, -700, 54]],    build: function* (env) {
       const pyr = (x, z, cx, cz, h, a, b, rot) => {
@@ -567,14 +567,14 @@
         return h * er * e2 + 160 * N.ridged(x * 0.0012, z * 0.0012, 4) * SH.sstep(500, 1600, Math.abs(x)) + 14 * N.fbm(x * 0.006, z * 0.006, 4) + 40;
       }
 ;
-      const rock = H.rgb('#4f4a46'), ice = H.rgb('#bcd4e4'), grav = H.rgb('#8a8680');
+      const rock = H.rgb('#403c3a'), ice = H.rgb('#cfe0ea'), grav = H.rgb('#7d7872');
       yield* W.terrain(env, {
         size: 4600, res: 512, mesh: 448, height, sun: H.sun(env.def.atmo), surf: [0, 0.7, 0.008, 1.5], shadowSteps: 64,        paint: (x, z, h, sl, nx, ny, nz, o) => {
-          const f = N.fbm(x * 0.02, z * 0.02, 4) * 0.5 + 0.5, gl = SH.sstep(90, 30, Math.abs(x - 40 * Math.sin(z * 0.004))) * SH.sstep(-380, -100, z) * SH.sstep(1300, 900, z), rk = SH.sstep(0.62, 1.0, sl) * (0.55 + 0.45 * f);
+          const f = N.fbm(x * 0.02, z * 0.02, 4) * 0.5 + 0.5, gl = SH.sstep(90, 30, Math.abs(x - 40 * Math.sin(z * 0.004))) * SH.sstep(-380, -100, z) * SH.sstep(1300, 900, z), rk = SH.sstep(0.3, 0.6, sl) * (0.4 + 0.6 * f);
           H.lerp3(o, [0.92, 0.95, 0.99], rock, rk);
  H.lerp3(o, o, ice, gl * (0.5 + 0.5 * f));
  H.lerp3(o, o, grav, SH.sstep(0.3, 0.55, sl) * 0.5 * (1 - gl) * SH.sstep(520, 380, h));
-          H.lerp3(o, o, [0.16, 0.22, 0.36], SH.sstep(900, 380, h) * 0.8);
+          H.lerp3(o, o, [0.4, 0.37, 0.35], SH.sstep(900, 380, h) * 0.5);
           const k = 0.84 + 0.32 * f;
  o[0] *= k;
  o[1] *= k;
