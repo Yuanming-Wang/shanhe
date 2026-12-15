@@ -342,6 +342,18 @@
         dn += vec3(0.8, 0.0, 0.6) * cos(dot(p, vec2(0.8, 0.6)) * 3.2 + n0 * 16.0) * uSurf.x * 0.24 * fade * fade;
       }
       if (snow > 0.01) alb *= 1.0 + snow * 0.25 * (n1 - 0.3);
+      /* mid-range relief: three octaves of world-space bumps, each one fading out before it can alias */
+      {
+        float fp = dist * uPx;
+        float a1 = clamp(1.0 - fp * 0.32, 0.0, 1.0), a2 = clamp(1.0 - fp * 1.2, 0.0, 1.0), a3 = clamp(1.0 - fp * 4.5, 0.0, 1.0);
+        float m1 = vnoise(p * 0.045), m2 = vnoise(p * 0.17 + 5.1), m3 = vnoise(p * 0.65 + 1.9);
+        vec3 d2 = vec3(m1 - vnoise((p + vec2(2.2, 0.0)) * 0.045), 0.0, m1 - vnoise((p + vec2(0.0, 2.2)) * 0.045)) * (2.6 / 2.2) * a1
+                + vec3(m2 - vnoise((p + vec2(0.6, 0.0)) * 0.17 + 5.1), 0.0, m2 - vnoise((p + vec2(0.0, 0.6)) * 0.17 + 5.1)) * (0.9 / 0.6) * a2
+                + vec3(m3 - vnoise((p + vec2(0.16, 0.0)) * 0.65 + 1.9), 0.0, m3 - vnoise((p + vec2(0.0, 0.16)) * 0.65 + 1.9)) * (0.3 / 0.16) * a3;
+        float k2 = (1.0 - 0.65 * step(0.001, vExt)) * (1.0 - 0.5 * snow);
+        dn += d2 * k2;
+        alb *= 1.0 + ((m1 - 0.5) * 0.16 * a1 + (m2 - 0.5) * 0.12 * a2 + (m3 - 0.5) * 0.08 * a3) * k2;
+      }
       /* wetness: rain darkening plus a glossy band along the water line */
       float flat_ = smoothstep(0.55, 0.95, N.y);
       float shore = smoothstep(uWaterY + 1.1, uWaterY + 0.05, vW.y) * step(-1e5, uWaterY);

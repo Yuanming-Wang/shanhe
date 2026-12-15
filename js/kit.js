@@ -212,8 +212,12 @@
     /* ---- Jiangnan house: white walls, dark gable roof, stepped horse-head gables ---- */
     house(o) {
       const w = o.w, d = o.d, h = o.h || 3.4, rh = o.roofH || 1.8, wall = c(o.wall || '#d6d3c8'), roof = c(o.roof || '#3b4046');
+      const wood = c('#4a3626'), stone = c(o.base || '#8a867c'), win = c('#2a1c14');
+      this.box(w + 0.2, 0.5, d + 0.2, 0, 0, 0, stone, M.stone);
       this.box(w, h, d, 0, 0, 0, wall, M.plaster);
+      this.box(w + 0.08, 0.2, d + 0.08, 0, h - 0.24, 0, wood, M.wood);
       this.add(roofRect({ w, d, h: rh, ov: o.ov ?? 0.45, up: 0.1, curve: 0.15, hip: 0 }), roof, M.tile, X(0, h, 0));
+      if (o.gable === false) this.box(w + 0.5, 0.16, d + 0.5, 0, h + rh - 0.02, 0, roof, M.plain);
       if (o.gable !== false) {
         const st = o.steps || 3;
         for (const sx of [-1, 1]) for (let i = 0; i < st; i++) {
@@ -223,7 +227,12 @@
         }
       }
       this.box(1.1, 2.1, 0.1, o.doorX || 0, 0, d / 2, c('#3b2418'), M.wood);
-      for (const sx of [-1, 1]) this.box(0.9, 0.9, 0.08, sx * w * 0.3, 1.2, d / 2, c('#2a1c14'), M.win);
+      this.box(1.6, 0.12, 0.5, o.doorX || 0, 2.22, d / 2 + 0.2, wood, M.wood);
+      for (const sz of [1, -1]) for (const sx of [-1, 1]) {
+        this.box(0.9, 0.9, 0.08, sx * w * 0.3, 1.2, sz * (d / 2 + 0.01), win, M.win);
+        this.box(1.1, 0.1, 0.12, sx * w * 0.3, 0.68, sz * (d / 2 + 0.02), wood, M.wood);
+        if (h > 4.6) this.box(0.8, 0.8, 0.08, sx * w * 0.3, h - 1.5, sz * (d / 2 + 0.01), win, M.win);
+      }
       return this;
     }
     pagoda(o) {
