@@ -259,7 +259,7 @@
       }
       if (uLeafK.x > 0.5) {
         /* photo-scanned foliage detail breaks up the flat crown colour */
-        vec3 pd = texture2D(uLeafD, vW.xz * 0.13 + vW.y * 0.09).rgb;
+        vec3 pd = texture2D(uLeafD, (vW.xz + vW.y * 0.7) * 0.85).rgb;
         alb *= mix(vec3(1.0), clamp(mix(vec3(1.0), pd / max(uLeafK.y, 0.05), 1.3), 0.45, 1.75), 0.75);
       }
       float sn = uSnow * smoothstep(0.3, 0.7, N.y + (fn2 - 0.5) * 0.3);
