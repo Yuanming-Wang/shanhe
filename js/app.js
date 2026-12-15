@@ -79,6 +79,10 @@
     c.dataset.q = (s.name + ' ' + (s.sub || '') + ' ' + s.region).toLowerCase(); c.dataset.region = s.region;
     c.onclick = () => open(i, undefined, true); cardEls.push(c);
   });
+  /* the opening curtain counts the scenes as their stills arrive; every still is fetched up front so the gallery never pops in */
+  const plNow = $('plNow'), plAll = $('plAll'); let plN = 0;
+  if (plAll) plAll.textContent = String(N).padStart(2, '0');
+  cardEls.forEach(c => { const im = c.querySelector('img'); if (!im) return; im.loading = 'eager'; const tick = () => { plN++; if (plNow) plNow.textContent = String(Math.min(plN, N)).padStart(2, '0'); }; if (im.complete) tick(); else { im.addEventListener('load', tick, { once: true }); im.addEventListener('error', tick, { once: true }); } });
   const filters = $('filters'), search = $('search');
   /* the gallery is grouped by geographic region rather than by province */
   const MACRO = { '江苏': '江南', '浙江': '江南', '安徽': '江南', '江西': '江南', '上海': '江南', '北京': '华北', '山西': '华北', '内蒙古': '华北', '黑龙江': '东北', '吉林': '东北', '湖南': '华中', '广西': '华南', '广东': '华南', '云南': '西南', '贵州': '西南', '四川': '西南', '西藏': '青藏', '青海': '青藏', '甘肃': '西北', '新疆': '西北' };

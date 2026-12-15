@@ -21,7 +21,8 @@
   const cfg = {
     dunhuang: { gnd: 'coast_sand_01', gs: 1 / 12 }, huoyanshan: { gnd: 'coast_sand_01', gs: 1 / 12 },
     xuexiang: { gnd: 'snow_02', gs: 1 / 7 }, changbaishan: { gnd: 'snow_02', gs: 1 / 7 },
-    danxia: { gnd: 'red_laterite_soil_stones' }, zhangye: { gnd: 'red_laterite_soil_stones' }, hukou: { gnd: 'red_laterite_soil_stones' }
+    danxia: { gnd: 'red_laterite_soil_stones' }, zhangye: { gnd: 'red_laterite_soil_stones' }, hukou: { gnd: 'red_laterite_soil_stones' },
+    waitan: { gnd: 'rock_face', gs: 1 / 7, k: 0.03 }
   };
   SH.pbr = { get(id) { return Object.assign({}, def, cfg[id] || {}); }, load, mean(name) { return (D[name] && D[name].m) || 0.5; } };
   /* real elevation in metres relative to the scene centre, bilinear over the stored grid */

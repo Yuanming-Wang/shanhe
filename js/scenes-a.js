@@ -299,8 +299,13 @@
       W.sky(env, { cirrus: 0.15 });
       W.clouds(env, { base: 1400, top: 2600, scale: 5000, density: 0.008, fog: 0.00002, bright: 0.5 });
       const K = W.kit(env), rnd = H.rng(808), stone = '#b8ad98';
-      K.box(900, 4, 3200, -600, -2.6, 0, c('#3a3d42'), M.brick);
-      K.box(1400, 4, 3200, 860, -2.6, 0, c('#2e3238'), M.brick);
+      /* both banks are real ground: the elevation grid sets the height, the scanned stone set the surface */
+      const paveW = H.rgb('#3a3d42'), paveE = H.rgb('#2e3238'), revet = H.rgb('#6f6a60');
+      yield* W.terrain(env, {
+        size: 3600, res: 320, mesh: 288, sun: H.sun(env.def.atmo), surf: [0, 0.6, 0.02, 1.2], shadowSteps: 24,
+        height: (x, z) => SH.lerp(-9, 1.4, Math.max(SH.sstep(-134, -146, x), SH.sstep(156, 168, x))),
+        paint: (x, z, h, sl, nx, ny, nz, o) => { H.lerp3(o, paveE, paveW, SH.sstep(-200, -420, x)); H.lerp3(o, o, revet, SH.sstep(1.25, 0.2, h)); o[3] = 0; o[4] = 0; o[5] = 0; }
+      });
       /* the Bund: a row of neoclassical blocks, with a clock tower and a dome */
       for (let z = -780; z <= 780; z += 72) {
         const w = 44 + rnd() * 22, h = 26 + rnd() * 24, d = 30, x = -204;
