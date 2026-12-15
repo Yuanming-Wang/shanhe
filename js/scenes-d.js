@@ -1,4 +1,4 @@
-/* 山河 · 中国 — scenes D: 西南 (九寨沟 / 稻城亚丁 / 色达 / 重庆 / 峨眉 / 丽江 / 洱海 / 布达拉宫 / 珠峰 / 纳木错) */
+/* 山河 · 中国 — scenes D: 西南 (九寨沟 / 稻城亚丁 / 色达 / 峨眉 / 洱海 / 布达拉宫 / 珠峰 / 纳木错) */
 (function () {
   'use strict';
   const SH = window.SH, W = SH.W, N = SH.n, fl = SH.fl, c = SH.c, X = SH.xf, M = SH.M, A = SH.atmo, PI = Math.PI, H = SH.h, white = new THREE.Color(1, 1, 1);
@@ -254,100 +254,7 @@
     }
   }
 );
-  /* ============ 30 重庆 · 夜景 ============ */
-  SH.scn({
-    id: 'chongqing', name: '重庆', sub: '山城夜景', region: '重庆 · 渝中', lat: 29.56, lon: 106.55,    poem: '两江环抱，灯火层叠', prose: '长江与嘉陵江在朝天门相汇，渝中半岛像一艘巨轮停在两江之间。层叠的灯火顺着山势爬上去，跨江大桥把夜色连成一片。',    atmo: A('night', {
- sun: [210, 36], ambInt: 1.25, fog: [0.00008, 0.003, 0, 0.000012], cover: 0.06, exposure: 1.35, bloom: 0.1, zenith: '#101d46', horizon: '#3d427e', horizonSun: '#6a5278', grade: {
- contrast: 1.1, sat: 1.2, tint: '#f4f2ff' }
-, fade: '#0c1220' }
-),    shadowC: [0, 0, 0], shadowR: 900, drift: 0.8, clear: 8,    path: [[-560, 160, 250, -100, 60, 0, 50], [-240, 100, 270, 0, 75, 0, 50], [0, 86, 296, 0, 78, 0, 50], [420, 84, 244, 100, 80, -30, 52], [700, 150, 230, 0, 70, 0, 56]],    build: function* (env) {
-      W.water(env, {
- level: 0, color: '#0c1620', absorb: [0.5, 0.4, 0.3], scale: 1 / 40, chop: 0.2, flow: 0.02, angle: 0.4, glint: 0.4 }
-);
-      W.sky(env, {
- cirrus: 0.15 }
-);
-      W.clouds(env, {
- base: 1500, top: 2800, scale: 5000, density: 0.008, fog: 0.00002, bright: 0.5 }
-);
-      const height = (x, z) => {
-        const pz = Math.exp(-Math.pow(z / 95, 2)) * SH.sstep(560, 260, Math.abs(x)), pen = pz > 0.02 ? 8 + 78 * pz : -9 + 17 * pz / 0.02;
-        const nor = SH.sstep(-300, -520, z) * (36 + 130 * N.ridged(x * 0.0014, z * 0.0014 + 2, 5)), sou = SH.sstep(300, 520, z) * (36 + 150 * N.ridged(x * 0.0014 + 5, z * 0.0014, 5));
-        return Math.max(pen, nor - 9 * (1 - SH.sstep(0, 0.1, nor)), sou - 9 * (1 - SH.sstep(0, 0.1, sou)));
-      }
-;
-      yield* W.terrain(env, {
-        size: 2800, res: 256, mesh: 256, height, sun: H.sun(env.def.atmo), surf: [0, 0.4, 0.01, 1],        paint: (x, z, h, sl, nx, ny, nz, o) => {
- H.set(o, H.rgb('#1c2420'), 0.7 + 0.6 * N.fbm(x * 0.01, z * 0.01, 3));
- o[3] = 0;
- o[4] = 0;
- o[5] = h > 0 && h < 90 ? 0.6 : 0;
- }
-      }
-);
-      const K = W.kit(env), Hf = env.heightAt, rnd = H.rng(301), deck = '#4a4e54';
-      const cable = (x0, z0, x1, z1, y) => {
-        const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(-(z1 - z0), x1 - x0);
-        K.at((x0 + x1) / 2, y, (z0 + z1) / 2, a).box(L, 2.2, 16, 0, 0, 0, c(deck), M.brick).end();
-        for (const t of [0.28, 0.72]) {
- const px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t;
- K.at(px, 0, pz, a).box(5, 96, 5, 0, 0, -9.5, c('#7a8088'), M.city).box(5, 96, 5, 0, 0, 9.5, c('#7a8088'), M.city).box(5, 4, 24, 0, 84, 0, c('#7a8088'), M.city).end();
- }
-        for (let k = 0;
- k < 12;
- k++) {
- const t = 0.06 + k * 0.075, px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t;
- K.lantern(px, y + 3.4, pz, '#ffb060', 0.9);
- }
-      }
-;
-      cable(-330, -310, -330, 310, 26);
- cable(260, -310, 260, 310, 26);
- cable(-620, -310, -620, 310, 30);
-      for (let k = 0;
- k < 120;
- k++) {
-        const x = -500 + rnd() * 1000, z = -120 + rnd() * 240, h0 = Hf(x, z);
- if (h0 < 4) continue;
-        const h = 44 + Math.pow(rnd(), 2.6) * 230, w = 22 + rnd() * 24;
-        K.at(x, h0 - 1, z, rnd() * 0.5).tower({
- w, d: w * (0.7 + rnd() * 0.5), h, col: ['#5a6672', '#6c7a88', '#4f5c6a', '#7a8590'][k % 4], crown: rnd() < 0.3 ? 'spire' : rnd() < 0.5 ? 'pyramid' : '' }
-).end();
-      }
-      for (const s of [-1, 1]) for (let k = 0;
- k < 130;
- k++) {
-        const x = -1300 + rnd() * 2600, z = s * (340 + rnd() * 660), h0 = Hf(x, z);
- if (h0 < 4) continue;
-        const h = 40 + Math.pow(rnd(), 2) * 190, w = 24 + rnd() * 26;
-        K.at(x, h0 - 1, z, rnd() * 0.6).tower({
- w, d: w * (0.7 + rnd() * 0.5), h, col: ['#5a6672', '#6c7a88', '#4f5c6a'][k % 3], crown: rnd() < 0.25 ? 'spire' : '' }
-).end();
-      }
-      for (let k = 0;
- k < 420;
- k++) {
- const x = -1300 + rnd() * 2600, z = -1000 + rnd() * 2000, h = Hf(x, z);
- if (h > 6) K.lantern(x, h + 3, z, rnd() < 0.7 ? '#ffd9a0' : '#cfe6ff', 1.2 + rnd());
- }
-      const b1 = W.boat(env, {
- len: 46, beam: 10, awning: '#3a2a20', col: '#e8e4d8', lamp: '#ffcf8a' }
-), b2 = W.boat(env, {
- len: 34, beam: 8, awning: '#1f4a6a', col: '#dce4ea', lamp: '#9ad0ff' }
-);
-      env.onUpdate(t => {
- b1.position.set(-700 + ((t * 6) % 1400), 0.05 * Math.sin(t), 170);
- b1.rotation.y = 0;
- b2.position.set(700 - ((t * 5 + 400) % 1400), 0.05 * Math.sin(t * 1.2), -170);
- b2.rotation.y = PI;
- }
-);
-      W.particles(env, {
- kind: 3, count: 200, box: [600, 60, 300], vel: [0, 0.1, 0], size: 1.8, swirl: 1, color: '#ffd9a0', opacity: 0.45, soft: 4, add: true }
-);
-    }
-  }
-);
+
   /* ============ 31 峨眉 · 金顶 ============ */
   SH.scn({
     id: 'emei', name: '峨眉山', sub: '金顶', region: '四川 · 乐山', lat: 29.52, lon: 103.34,    poem: '峨眉山月半轮秋', prose: '金殿立在三千米的绝壁之上，四十八米高的金像俯瞰云海。佛光、云海、日出、圣灯，四大奇观在此同框。',    atmo: A('morning', {
@@ -439,91 +346,7 @@
     }
   }
 );
-  /* ============ 32 丽江 · 玉龙 ============ */
-  SH.scn({
-    id: 'lijiang', name: '丽江', sub: '玉龙雪山', region: '云南 · 丽江', lat: 26.87, lon: 100.23,    poem: '玉龙雪山，十三峰如银龙腾空', prose: '大研古城的青瓦顺着水系铺开，黑龙潭把玉龙雪山十三峰收进一池碧水。纳西的院落里，垂柳拂过石板路。',    atmo: A('morning', {
- skyK: 8, sun: [90, 28], fog: [0.0001, 0.003, 0, 0.000012], cover: 0.3, rays: 0.6, grade: {
- contrast: 1.08, sat: 1.1, tint: '#f6f8f4' }
- }
-),    shadowC: [0, 0, -200], shadowR: 900, drift: 0.7, clear: 2.8, ao: 4, aoK: 0.8,    path: [[-300, 60, 520, 0, 200, -1100, 46], [-160, 34, 300, 0, 220, -1100, 46], [0, 20, 140, 0, 240, -1100, 48], [60, 14, -40, 0, 260, -1100, 50], [140, 40, -200, 0, 300, -1000, 54]],    build: function* (env) {
-      const height = (x, z) => {
-        const m = Math.exp(-Math.pow(Math.hypot(x * 0.7, z + 1300) / 760, 1.6));
-        return 4.6 + 3 * N.fbm(x * 0.008, z * 0.008, 3) + 980 * m * (0.68 + 0.5 * N.ridged(x * 0.0016 + 2, z * 0.0016 + 5, 6)) - 9 * SH.sstep(150, 80, Math.hypot(x, z + 260)) + SH.sstep(700, 1500, Math.abs(x)) * 160 * N.ridged(x * 0.0012, z * 0.0012, 4);
-      }
-;
-      const pave = H.rgb('#8a867c'), grass = H.rgb('#6a8048'), rock = H.rgb('#6f6a64'), bed = H.rgb('#3a6a5a');
-      yield* W.terrain(env, {
-        size: 3600, res: 512, mesh: 448, height, sun: H.sun(env.def.atmo), surf: [0, 0.7, 0.008, 1.4], shadowSteps: 64,        paint: (x, z, h, sl, nx, ny, nz, o) => {
-          if (h < 0.3) H.set(o, bed, 0.8 + 0.4 * N.vnoise(x * 0.08, z * 0.08));
-          else if (h < 6 && Math.abs(x) < 320 && z > 0 && z < 480) H.set(o, pave, 0.85 + 0.3 * N.vnoise(x * 0.2, z * 0.2));
-          else {
- H.lerp3(o, grass, rock, SH.sstep(0.4, 0.8, sl));
- H.lerp3(o, o, [0.9, 0.93, 0.97], SH.sstep(420, 560, h + 70 * N.fbm(x * 0.005, z * 0.005, 2)));
- const k = 0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3);
- o[0] *= k;
- o[1] *= k;
- o[2] *= k;
- }
-          o[3] = SH.sstep(0.45, 0.85, sl);
- o[4] = SH.sstep(420, 560, h + 70 * N.fbm(x * 0.005, z * 0.005, 2));
- o[5] = h < 6 && Math.abs(x) < 320 && z > 0 && z < 480 ? 1 : 0;
-        }
-      }
-);
-      W.water(env, {
- level: 0, color: '#2a5a50', absorb: [0.32, 0.12, 0.16], scale: 1 / 24, chop: 0.08, flow: 0.01 }
-);
-      W.sky(env, {
- cirrus: 0.3 }
-);
-      W.clouds(env, {
- base: 1600, top: 3200, scale: 6000, density: 0.009, fog: 0.00002 }
-);
-      const K = W.kit(env), Hf = env.heightAt, rnd = H.rng(321);
-      for (let gx = -210;
- gx <= 210;
- gx += 30) for (let gz = 60;
- gz <= 420;
- gz += 30) {
-        if (Math.abs(gx) < 10 || rnd() < 0.14) continue;
-        const x = gx + (rnd() - 0.5) * 6, z = gz + (rnd() - 0.5) * 6, y = Hf(x, z);
-        K.at(x, y - 0.15, z, (rnd() - 0.5) * 0.12).house({
- w: 13 + rnd() * 5, d: 8, h: 3.4 + rnd() * 1.6, roofH: 2.2, wall: '#b8a48a', roof: '#3a3c40', steps: 2 }
-).end();
-      }
-      K.at(0, Hf(0, -90) - 0.3, -90).bridge({
- span: 26, width: 4, rise: 3.4, col: '#8f8d86' }
-).end();
-      K.at(46, Hf(46, -60) - 0.3, -60).pavilion({
- r: 3, h: 3.6, roofH: 3, cols: '#7a1f16', roof: '#3a3c40' }
-).end();
-      W.scatter(env, {
-        geo: fl.willow(), count: 110, bounds: [-220, -200, 220, 460], cells: 8, seed: 322, mat: {
- sway: 0.05, trans: 0.5 }
-,        place: (x, z, r) => {
- const h = Hf(x, z);
- if (h < 0.6 || h > 6) return null;
- return [x, h - 0.1, z, 5 + r() * 3, r() * 6.28, ...H.vary(r, 0.16), 1];
- }
-      }
-);
-      W.scatter(env, {
-        geo: fl.conifer(5), count: 1500, bounds: [-1500, -1500, 1500, 300], cells: 10, seed: 323,        place: (x, z, r) => {
- const h = Hf(x, z);
- if (h < 3 || h > 380 || H.slope(Hf, x, z, 4) > 1.1) return null;
- return [x, h - 0.4, z, 6 + r() * 6, r() * 6.28, ...H.vary(r, 0.18), env.shadeAt(x, z)];
- }
-      }
-);
-      W.mist(env, {
- count: 40, bounds: [-900, -900, 900, -100], y: 240, jitter: 120, size: [140, 320], opacity: 0.28, drift: [1.5, 0.4], fixed: true }
-);
-      W.birds(env, {
- count: 14, center: [0, 120, -200], radius: 340, height: 50, speed: 0.08, size: 2 }
-);
-    }
-  }
-);
+
   /* ============ 33 洱海 ============ */
   SH.scn({
     id: 'erhai', name: '洱海', sub: '苍山', region: '云南 · 大理', lat: 25.7, lon: 100.19,    poem: '风花雪月，苍山洱海', prose: '十九峰连成一道黛色的屏风，十八溪把雪水送进洱海。清晨的湖面像一块未醒的玉，白族民居的白墙在岸上排开。',    atmo: A('morning', {

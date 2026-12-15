@@ -1,53 +1,8 @@
-/* 山河 · 中国 — scenes B: 华北 · 东北 (故宫 / 长城 / 哈尔滨 / 雪乡 / 漠河 / 长白山 / 呼伦贝尔 / 壶口 / 悬空寺) */
+/* 山河 · 中国 — scenes B: 华北 · 东北 (长城 / 雪乡 / 长白山 / 呼伦贝尔 / 壶口 / 悬空寺) */
 (function () {
   'use strict';
   const SH = window.SH, W = SH.W, N = SH.n, fl = SH.fl, c = SH.c, X = SH.xf, M = SH.M, A = SH.atmo, PI = Math.PI, H = SH.h;
   H.snow = (o, k = 1) => { o[0] = 0.86 * k; o[1] = 0.9 * k; o[2] = 0.95 * k; o[3] = 0; o[4] = 1; o[5] = 0; };
-
-  /* ============ 09 故宫 · 紫禁 ============ */
-  SH.scn({
-    id: 'gugong', name: '故宫', sub: '紫禁', region: '北京 · 东城', lat: 39.92, lon: 116.39,
-    poem: '九重城阙烟尘生', prose: '红墙黄瓦，殿宇重重。三大殿立于三层汉白玉台基之上，午门的门洞把斜阳切成一道道金线，鸽哨掠过角楼。',
-    atmo: A('afternoon', { sun: [310, 27], fog: [0.00012, 0.004, 0, 0.000012], cover: 0.3, grade: { contrast: 1.08, sat: 1.12, tint: '#fff4e0' } }),
-    shadowC: [0, 0, 100], shadowR: 420, drift: 0.5, clear: 2.2, ao: 3, aoK: 0.9,
-    path: [[-260, 150, 620, 0, 10, 100, 46], [-120, 70, 470, 0, 12, 60, 46], [0, 46, 400, 0, 16, -40, 42], [60, 24, 230, 0, 18, -60, 44], [0, 60, 60, 0, 20, -120, 46]],
-    build: function* (env) {
-      W.sky(env, { cirrus: 0.4 });
-      W.clouds(env, { base: 1200, top: 2600, scale: 5000, density: 0.01, fog: 0.00003 });
-      W.water(env, { level: -1.2, color: '#2f4a44', absorb: [0.4, 0.2, 0.2], scale: 1 / 14, chop: 0.08, flow: 0.01 });
-      const K = W.kit(env), red = '#9c2a1c', gold = '#c9952a', marble = '#cfcabb', pave = '#5c5a54';
-      K.box(1500, 4, 500, 0, -2, 460, c(pave), M.brick); K.box(1500, 4, 870, 0, -2, -255, c(pave), M.brick);
-      K.at(0, 0, 330, 0).gate({ w: 126, h: 14, d: 32, col: red, wall: red, roof: gold }).end();
-      for (const s of [-1, 1]) {
-        K.at(s * 63, 0, 385).box(28, 14, 80, 0, 0, 0, c(red), M.palace).at(0, 14, -24).pavilion({ n: 4, r: 8, h: 5.5, roofH: 6, cols: '#8a1f14', roof: gold }).at(0, 14, 26).pavilion({ n: 4, r: 8, h: 5.5, roofH: 6, cols: '#8a1f14', roof: gold }).end().end().end();
-        K.box(3.2, 9, 640, s * 190, 0, 15, c(red), M.palace); K.box(4.6, 0.9, 640, s * 190, 9, 15, c(gold), M.tile);
-        K.at(s * 92, 0, -60, PI / 2).hall({ w: 44, d: 16, h: 7, roofH: 5, base: 1.2, cols: '#8a1f14', wall: red, roof: gold }).end();
-        K.cyl(1.3, 1.5, 2.8, s * 22, 0, -30, c('#4a4234'), M.gold, 10); K.cyl(0.5, 1.1, 1.2, s * 22, 2.8, -30, c('#4a4234'), M.gold, 10);
-        K.box(150, 9, 3.2, s * 115, 0, -300, c(red), M.palace); K.box(150, 0.9, 4.6, s * 115, 9, -300, c(gold), M.tile);
-        K.at(s * 190, 0, 330).box(12, 10, 12, 0, 0, 0, c(red), M.palace).at(0, 10, 0).pavilion({ n: 4, r: 5, h: 3.5, roofH: 5, cols: '#8a1f14', roof: gold }).end().end();
-      }
-      for (const x of [-64, -32, 0, 32, 64]) K.at(x, -1.2, 195, PI / 2).bridge({ span: 34, width: x === 0 ? 9 : 6.5, rise: 3.4, col: marble }).end();
-      /* the front gate hall and the long galleries that close the first courtyard */
-      K.at(0, 0, 150, 0).hall({ w: 58, d: 20, h: 8, roofH: 6.5, tiers: 2, base: 1.8, cols: '#8a1f14', wall: red, roof: gold, ridgeCol: '#e0b848' }).end();
-      for (const s of [-1, 1]) {
-        K.at(s * 96, 0, 150).box(120, 7.5, 12, 0, 0, 0, c(red), M.palace).at(0, 7.5, 0).box(124, 1.4, 15, 0, 0, 0, c(gold), M.tile).end().end();
-        K.at(s * 124, 0, 52, PI / 2).hall({ w: 176, d: 12, h: 5.5, roofH: 4.2, base: 0.9, cols: '#8a1f14', wall: red, roof: gold }).end();
-        for (let k = 0; k < 6; k++) K.cyl(1.1, 1.3, 2.6, s * 40, 0, 60 + k * 22, c('#4a4234'), M.gold, 10).cyl(0.4, 0.9, 1.1, s * 40, 2.6, 60 + k * 22, c('#4a4234'), M.gold, 10);
-      }
-      K.at(0, 0, -90, 0);
-      K.box(140, 2.4, 110, 0, 0, 0, c(marble), M.stone); K.box(124, 2.4, 96, 0, 2.4, 0, c(marble), M.stone); K.box(108, 2.4, 82, 0, 4.8, 0, c(marble), M.stone);
-      for (let i = 0; i < 8; i++) K.box(26, 0.9 * (i + 1), 2.3, 0, 0, 58 - i * 2.3, c(marble), M.stone);
-      for (const s of [-1, 1]) { K.box(1.2, 8.4, 18, s * 13.6, 0, 50, c(marble), M.stone); K.box(0.8, 1.1, 82, s * 53.6, 7.2, 0, c(marble), M.stone); }
-      K.at(0, 7.2, -12).hall({ w: 64, d: 34, h: 9.5, roofH: 7.5, tiers: 2, base: 0.4, cols: '#8a1f14', wall: red, roof: gold, ridgeCol: '#e0b848' }).end();
-      K.at(0, 7.2, 32).hall({ w: 48, d: 20, h: 7.5, roofH: 6, tiers: 2, base: 0.3, cols: '#8a1f14', wall: red, roof: gold, ridgeCol: '#e0b848' }).end();
-      K.end();
-      K.at(0, 0, -300).gate({ w: 60, h: 10, d: 12, col: red, wall: red, roof: gold }).end();
-      K.at(0, 0, -380).hall({ w: 40, d: 18, h: 7, roofH: 5.5, base: 1.4, cols: '#8a1f14', wall: red, roof: gold }).end();
-      for (let k = 0; k < 12; k++) { const x = -150 + k * 27; K.cyl(0.5, 0.6, 5.5, x, 0, 150, c('#3a3a3c'), M.gold, 8); K.lantern(x, 6, 150, '#ffcf8a', 0.55); }
-      W.particles(env, { kind: 3, count: 360, box: [260, 40, 420], vel: [0.2, 0.05, 0.1], size: 0.3, swirl: 1, color: '#ffd9a0', opacity: 0.5, soft: 2, add: true, fixed: true });
-      W.birds(env, { count: 18, center: [0, 70, 120], radius: 260, height: 40, speed: 0.12, size: 1.3 });
-    }
-  });
 
   /* ============ 10 长城 · 苍岭 ============ */
   SH.scn({
@@ -91,46 +46,6 @@
     }
   });
 
-  /* ============ 11 哈尔滨 · 冰雪 ============ */
-  SH.scn({
-    id: 'haerbin', name: '哈尔滨', sub: '冰雪', region: '黑龙江 · 哈尔滨', lat: 45.78, lon: 126.56,
-    poem: '夜阑风静，灯影冰城', prose: '松花江畔的冬夜，万吨冰块垒成城堡与高塔，霓虹从冰芯里透出来。雪花落在睫毛上，零下二十度的空气里全是笑声。',
-    atmo: A('night', { sun: [34, 40], snow: 1, fog: [0.0003, 0.006, 0, 0.00005], cover: 0.5, exposure: 1.5, bloom: 0.14, zenith: '#0a1230', horizon: '#2a2a50', grade: { contrast: 1.08, sat: 1.2, tint: '#eef2ff' }, fade: '#0c1220' }),
-    shadowC: [0, 0, 0], shadowR: 300, drift: 0.5, clear: 2.2, ao: 2.5,
-    path: [[-150, 9, 130, 0, 18, 0, 50], [-60, 7, 60, 10, 22, -20, 48], [0, 12, 24, 0, 30, -60, 52], [70, 30, -30, 0, 26, -40, 50], [140, 60, -120, 0, 20, 0, 56]],
-    build: function* (env) {
-      yield* W.terrain(env, {
-        size: 1200, res: 256, mesh: 256, height: (x, z) => 0.3 * N.fbm(x * 0.02, z * 0.02, 2), sun: H.sun(env.def.atmo), surf: [0, 0, 0.08, 0.4],
-        paint: (x, z, h, sl, nx, ny, nz, o) => H.snow(o, 0.9 + 0.2 * N.vnoise(x * 0.05, z * 0.05))
-      });
-      W.sky(env, { cirrus: 0.1 });
-      W.clouds(env, { base: 1600, top: 3000, scale: 5000, density: 0.008, fog: 0.00002, bright: 0.5 });
-      const K = W.kit(env), rnd = H.rng(111), cols = ['#6fd6ff', '#ff6fd0', '#7a8cff', '#6fffb0', '#ffd86a', '#ff8a6a'];
-      const ice = (x, y, z, w, h, d, col, ry = 0) => K.at(x, y, z, ry).box(w, h, d, 0, 0, 0, c(col), M.ice).end();
-      const spire = (x, y, z, r, h, col) => { K.add(SH.prim.cylGeo(0.05, r, h, 6), c(col), M.ice, X(x, y, z)); K.add(new THREE.SphereGeometry(r * 0.55, 10, 8), c(col), M.ice, X(x, y + h * 0.25, z)); };
-      /* the ice castle */
-      for (let i = 0; i < 5; i++) { const w = 22 - i * 4; ice(0, i * 8, -60, w, 8, w, cols[i % 6]); }
-      spire(0, 40, -60, 5, 16, '#bfe8ff');
-      for (const s of [-1, 1]) {
-        ice(s * 11, 8, -60, 6, 16, 6, cols[1]); spire(s * 11, 24, -60, 3.6, 8, cols[0]);
-        ice(s * 34, 0, -34, 3.4, 9, 62, cols[2]); ice(s * 34, 9, -34, 3.4, 1.6, 62, '#d8f0ff');
-        for (let k = 0; k < 9; k++) ice(s * 34, 10.6, -62 + k * 7, 3.4, 1.6, 3, cols[(k + 3) % 6]);
-        K.add(SH.prim.cylGeo(4.2, 4.6, 16, 10), c(cols[3]), M.ice, X(s * 34, 0, -2)); spire(s * 34, 16, -2, 4.8, 9, cols[4]);
-        K.add(SH.prim.cylGeo(4.2, 4.6, 13, 10), c(cols[5]), M.ice, X(s * 34, 0, -66)); spire(s * 34, 13, -66, 4.8, 8, cols[1]);
-      }
-      ice(0, 0, -66, 68, 11, 3.4, cols[0]); ice(0, 0, -2, 22, 11, 3.4, cols[3]); ice(0, 11, -2, 3.4, 5, 3.4, cols[4]); ice(0, 0, -2, 6, 7, 4.2, '#0a1020');
-      /* avenue of ice lanterns and sculptures */
-      for (let k = 0; k < 26; k++) { const z = 110 - k * 6.5; for (const s of [-1, 1]) { const x = s * (9 + (k % 3) * 1.5); K.add(SH.prim.cylGeo(0.9, 1.1, 2.6, 6), c(cols[(k + (s > 0 ? 2 : 0)) % 6]), M.ice, X(x, 0, z)); if (k % 4 === 0) spire(x, 2.6, z, 1.3, 3.2, cols[(k + 1) % 6]); } }
-      for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, x = Math.cos(a) * 90, z = -30 + Math.sin(a) * 90; ice(x, 0, z, 6 + rnd() * 6, 4 + rnd() * 9, 6 + rnd() * 6, cols[k % 6], rnd() * 3); }
-      /* the ice wheel */
-      K.add(new THREE.TorusGeometry(34, 1.1, 6, 48), c('#8ad0ff'), M.ice, X(78, 40, -70, 0.5));
-      for (let k = 0; k < 12; k++) K.add(SH.prim.boxGeo(68, 0.5, 0.5), c('#c8e8ff'), M.ice, X(78, 40, -70, 0.5, 1, 1, 1, 0, k / 12 * PI));
-      for (const s of [-1, 1]) K.add(SH.prim.boxGeo(2, 46, 2), c('#8ad0ff'), M.ice, X(78 + s * 9, 0, -70 + 12, 0.5, 1, 1, 1, 0, -s * 0.2));
-      W.particles(env, { kind: 1, count: 9000, box: [46, 30, 46], vel: [0.6, -1.7, 0.3], size: 0.055, swirl: 1.2, color: '#ffffff', opacity: 0.9, soft: 0.6, fixed: true });
-      W.particles(env, { kind: 3, count: 120, box: [240, 60, 240], vel: [0, 0.1, 0], size: 3, swirl: 1, color: '#9ad8ff', opacity: 0.35, soft: 6, add: true });
-    }
-  });
-
   /* ============ 12 雪乡 · 柴河 ============ */
   SH.scn({
     id: 'xuexiang', name: '雪乡', sub: '柴河', region: '黑龙江 · 海林', lat: 44.58, lon: 128.25,
@@ -163,38 +78,6 @@
       W.particles(env, { kind: 1, count: 10000, box: [46, 30, 46], vel: [0.8, -1.9, 0.4], size: 0.06, swirl: 1.3, color: '#ffffff', opacity: 0.9, soft: 0.6, fixed: true });
       for (let k = 0; k < 15; k += 2) W.particles(env, { kind: 3, count: 26, box: [2, 12, 2], vel: [0.1, 0.9, 0], size: 2.2, swirl: 0.6, color: '#d8dce4', opacity: 0.12, soft: 3 });
       W.particles(env, { kind: 3, count: 200, box: [200, 14, 40], vel: [0, 0.05, 0], size: 1.2, swirl: 1, color: '#ffb070', opacity: 0.45, soft: 3, add: true });
-    }
-  });
-
-  /* ============ 13 漠河 · 极光 ============ */
-  SH.scn({
-    id: 'mohe', name: '漠河', sub: '极光', region: '黑龙江 · 大兴安岭', lat: 52.97, lon: 122.53,
-    poem: '极光摇影，北极村夜', prose: '中国最北的村庄。黑龙江在冰层下沉睡，樟子松披着雪站在河岸，极光像绿色的绸带从天顶垂落，照亮了雪原和木屋。',
-    atmo: A('night', { sun: [180, 30], snow: 1, fog: [0.00015, 0.004, 0, 0.00003], cover: 0.12, exposure: 1.7, bloom: 0.16, zenith: '#061024', horizon: '#14264a', grade: { contrast: 1.1, sat: 1.25, tint: '#e8fff4' }, fade: '#081020' }),
-    shadowC: [0, 0, 0], shadowR: 360, drift: 0.5, clear: 2.2,
-    path: [[-160, 14, 110, 0, 30, -100, 52], [-70, 8, 60, 20, 40, -160, 54], [0, 6, 20, 40, 50, -200, 56], [60, 10, -30, 60, 60, -220, 56], [140, 30, -100, 0, 50, -200, 58]],
-    build: function* (env) {
-      const rx = z => 60 * Math.sin(z * 0.004);
-      const height = (x, z) => { const d = Math.abs(x - rx(z)); return SH.sstep(46, 230, d) * (12 + 30 * N.fbm(x * 0.006, z * 0.006, 3) + 8 * N.ridged(x * 0.003, z * 0.003, 3)) + 0.3 * N.fbm(x * 0.03, z * 0.03, 2); };
-      const ice = H.rgb('#31465a');
-      yield* W.terrain(env, {
-        size: 1800, res: 384, mesh: 320, height, sun: H.sun(env.def.atmo), surf: [0, 0.2, 0.03, 0.5],
-        paint: (x, z, h, sl, nx, ny, nz, o) => { const d = Math.abs(x - rx(z)); if (d < 44) { const k = SH.sstep(0.35, 0.7, N.fbm(x * 0.02, z * 0.02, 3) * 0.5 + 0.5); H.lerp3(o, ice, [0.86, 0.9, 0.95], k); o[3] = 0; o[4] = k; o[5] = 0; } else H.snow(o, 0.88 + 0.24 * N.vnoise(x * 0.04, z * 0.04)); }
-      });
-      W.sky(env, { aurora: 1, cirrus: 0.08 });
-      W.clouds(env, { base: 2600, top: 4200, scale: 6000, density: 0.004, fog: 0.00001, bright: 0.5, cover: 0.1 });
-      const K = W.kit(env), Hf = env.heightAt, rnd = H.rng(131);
-      for (const [x, z, ry] of [[-72, -30, PI / 2], [-80, -58, PI / 2], [-66, -84, PI / 2 + 0.3], [78, -70, -PI / 2], [84, -104, -PI / 2 - 0.2]]) {
-        K.at(x, Hf(x, z) - 0.15, z, ry).house({ w: 9 + rnd() * 3, d: 6.5, h: 3.3, roofH: 2.4, wall: '#6a4a34', roof: '#3a3028', steps: 1 });
-        K.box(1.1, 2.8, 1.1, 2, 4.4, -1, c('#5a4034'), M.brick).lantern(0, 2.5, 3.7, '#ff5a22', 0.32).end();
-      }
-      K.at(-58, Hf(-58, -52), -52).rock({ x: 0, y: 0, z: 0, r: 2.6, sx: 1, sy: 1.7, sz: 0.7, seed: 4, col: '#8a8880', rough: 0.25 }).end();
-      W.scatter(env, {
-        geo: fl.conifer(5), count: 2000, bounds: [-850, -850, 850, 850], cells: 9, seed: 131,
-        place: (x, z, r) => { const d = Math.abs(x - rx(z)); if (d < 58 || (d < 110 && r() < 0.7)) return null; return [x, Hf(x, z) - 0.3, z, 9 + r() * 10, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
-      });
-      W.particles(env, { kind: 1, count: 5000, box: [46, 30, 46], vel: [0.4, -1.2, 0.2], size: 0.05, swirl: 1, color: '#ffffff', opacity: 0.8, soft: 0.6, fixed: true });
-      W.particles(env, { kind: 3, count: 90, box: [40, 14, 220], vel: [0, 0.05, 0], size: 1.2, swirl: 1, color: '#ffa860', opacity: 0.4, soft: 3, add: true });
     }
   });
 

@@ -288,7 +288,7 @@
     void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vN = normal; vCol = aCol; vMisc = aMisc; vExt = aExt; gl_Position = projectionMatrix * viewMatrix * wp; }`;
   const TERR_FS = G.head + G.noise + G.atmo + `
     varying vec3 vW, vN, vCol; varying vec4 vMisc; varying float vExt;
-    uniform vec4 uSurf, uSurf2; uniform float uTerrSpec;
+    uniform vec4 uSurf, uSurf2; uniform float uTerrSpec; uniform sampler2D tRockD, tRockN, tGndD, tGndN; uniform vec4 uPbr; uniform vec2 uTexMean;
     void main(){
       if (uClip.x > 0.5 && vW.y < uClip.y) discard;
       vec3 V = cameraPosition - vW; float dist = length(V);
@@ -370,6 +370,23 @@
       float flat_ = smoothstep(0.55, 0.95, N.y);
       float shore = smoothstep(uWaterY + 1.1, uWaterY + 0.05, vW.y) * step(-1e5, uWaterY);
       alb *= 1.0 - 0.3 * uWet - 0.3 * shore;
+      if (uPbr.x > 0.5) {
+        /* photo-scanned detail: triplanar rock on steep faces, tiled ground on flats, two scales each so the repeat never shows */
+        float near = 1.0 / (1.0 + dist * 0.0035);
+        vec3 bw = pow(abs(N), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
+        float rs2 = uPbr.y * 0.19;
+        vec3 rd = texture2D(tRockD, vW.zy * uPbr.y).rgb * bw.x + texture2D(tRockD, vW.xz * uPbr.y).rgb * bw.y + texture2D(tRockD, vW.xy * uPbr.y).rgb * bw.z;
+        rd = mix(rd, texture2D(tRockD, vW.zy * rs2 + 0.31).rgb * bw.x + texture2D(tRockD, vW.xz * rs2 + 0.31).rgb * bw.y + texture2D(tRockD, vW.xy * rs2 + 0.31).rgb * bw.z, 0.4);
+        vec3 nx = texture2D(tRockN, vW.zy * uPbr.y).xyz * 2.0 - 1.0, ny = texture2D(tRockN, vW.xz * uPbr.y).xyz * 2.0 - 1.0, nz = texture2D(tRockN, vW.xy * uPbr.y).xyz * 2.0 - 1.0;
+        vec3 rn = bw.x * vec3(0.0, nx.y, nx.x) + bw.y * vec3(ny.x, 0.0, ny.y) + bw.z * vec3(nz.x, nz.y, 0.0);
+        vec3 gd = mix(texture2D(tGndD, p * uPbr.z).rgb, texture2D(tGndD, p * uPbr.z * 0.21 + 0.47).rgb, 0.45);
+        vec3 gn = texture2D(tGndN, p * uPbr.z).xyz * 2.0 - 1.0;
+        float rw = clamp(max(rock, steep), 0.0, 1.0) * (1.0 - vExt) * (1.0 - snow * 0.6);
+        float gw = (1.0 - rw) * (1.0 - vExt);
+        vec3 det = mix(gd / max(uTexMean.y, 0.05), rd / max(uTexMean.x, 0.05), rw);
+        alb *= mix(vec3(1.0), clamp(det, 0.3, 2.2), 0.85 * mix(gw, 1.0, rw));
+        dn += (vec3(gn.x, 0.0, gn.y) * gw + rn * rw) * uPbr.w * 1.6 * near;
+      }
       N = normalize(N + dn * fade);
       float sh = min(vMisc.x, shadowAt(vW, N));
       float sp = snow * 0.14 * step(0.6, n1);
@@ -393,7 +410,12 @@
   W.terrain = function* (env, o) {
     const q = env.q, res = Math.min(o.res || q.res, q.res), N = res + 1, size = o.size || 10000, half = size / 2, cell = size / res;
     const cx = o.center ? o.center[0] : 0, cz = o.center ? o.center[1] : 0;
-    const hm = new Float32Array(N * N), hf = o.height;
+    /* real elevation data (AWS Terrain Tiles) shapes the outer half of the terrain, the hand-built composition keeps the centre */
+    const id = env.def && env.def.id, dem = SH.dem && SH.dem[id], pc = SH.pbr ? SH.pbr.get(id) : null;
+    const hm = new Float32Array(N * N), hf0 = o.height, hf = dem ? (x, z) => {
+      const h = hf0(x, z), r = Math.hypot(x - cx, z - cz) / half; if (r < 0.5) return h;
+      return h + SH.sstep(0.5, 1, r) * Math.max(-40, Math.min(420, SH.demAt(id, x, z))) * pc.k;
+    } : hf0;
     for (let j = 0; j < N; j++) {
       const z = cz - half + j * cell;
       for (let i = 0; i < N; i++) {
@@ -474,7 +496,14 @@
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeBoundingSphere();
     const s = o.surf || [0, 0, 0.02, 1], s2 = o.surf2 || [0, 0, 0, 0];
-    const mat = SH.mat(TERR_VS, TERR_FS, { uSurf: { value: new THREE.Vector4(s[0], s[1], s[2], s[3]) }, uSurf2: { value: new THREE.Vector4(s2[0], s2[1], s2[2], s2[3]) }, uTerrSpec: { value: o.spec || 0 } });
+    const pu = { value: new THREE.Vector4(0, 1, 1, 0) }, tm = { value: new THREE.Vector2(0.5, 0.5) };
+    let tr = null, trn = null, tg = null, tgn = null;
+    if (pc) {
+      let n = 0; const tick = () => { if (++n >= 4) pu.value.x = 1; };
+      pu.value.set(0, pc.rs, pc.gs, pc.ns); tm.value.set(SH.pbr.mean(pc.rock), SH.pbr.mean(pc.gnd));
+      tr = SH.pbr.load(pc.rock, 'd', tick); trn = SH.pbr.load(pc.rock, 'n', tick); tg = SH.pbr.load(pc.gnd, 'd', tick); tgn = SH.pbr.load(pc.gnd, 'n', tick);
+    }
+    const mat = SH.mat(TERR_VS, TERR_FS, { uSurf: { value: new THREE.Vector4(s[0], s[1], s[2], s[3]) }, uSurf2: { value: new THREE.Vector4(s2[0], s2[1], s2[2], s2[3]) }, uTerrSpec: { value: o.spec || 0 }, tRockD: { value: tr }, tRockN: { value: trn }, tGndD: { value: tg }, tGndN: { value: tgn }, uPbr: pu, uTexMean: tm });
     const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false;
     env.add(mesh, 0); mesh.layers.enable(4);
     env.terrainMesh = mesh;

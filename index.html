@@ -141,6 +141,8 @@ body.shot{overflow:hidden}
 #preload h1{margin:28px 0 0;font-family:var(--kai);font-weight:400;font-size:clamp(44px,8vw,100px);letter-spacing:.3em;text-indent:.3em;animation:tcUp 1.2s .2s cubic-bezier(.2,.7,.2,1) both}
 #preload h1 em{font-style:normal;color:var(--verm);font-size:.34em;vertical-align:.9em;margin-left:-.1em;letter-spacing:.1em}
 #preload p{margin:24px 0 0;font-size:12px;letter-spacing:.5em;text-indent:.5em;opacity:0;animation:tcUp 1s .7s both}
+#preload p + p{margin-top:12px;font-size:11px;color:rgba(232,241,241,.62);animation-delay:1s}
+#preload small{font-family:Georgia,"Times New Roman",serif;font-size:10px;letter-spacing:.7em;text-indent:.7em;margin-bottom:26px;opacity:0;animation:tcUp 1s .1s both}
 #preload .pl-bar{width:min(260px,50vw);height:1px;background:rgba(232,241,241,.14);margin-top:30px;overflow:hidden}
 #preload .pl-bar b{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--amber),transparent);animation:plBar 1.3s linear infinite}
 @keyframes plBar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
@@ -215,11 +217,14 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,b
 <div id="ext"><iframe id="extFrame" title="江南 · 烟雨" allow="autoplay; fullscreen"></iframe></div>
 <div id="veil"><img id="veilImg" alt=""><i></i></div>
 <div id="titlecard"><span class="tc-en">Shanhe · Landscape of China</span><span class="tc-no" id="tcNo"></span><h2 class="tc-name" id="tcName"></h2><i class="tc-line"></i><p class="tc-sub" id="tcSub"></p><p class="tc-region" id="tcRegion"></p><p class="tc-poem" id="tcPoem"></p><p class="tc-status">正在铺开光影<b></b></p></div>
-<div id="preload"><span class="pl-seal">山</span><h1>山河<em>中国</em></h1><p>正在铺开光影 · 让下一程流畅抵达</p><div class="pl-bar"><b></b></div></div>
+<div id="preload"><small>SHANHE · A MOMENT BEFORE THE LIGHT</small><span class="pl-seal">山</span><h1>山河<em>中国</em></h1><p>让光，慢慢抵达。</p><p>正在铺开光影 · 让下一程流畅抵达</p><div class="pl-bar"><b></b></div></div>
 <div class="nogl" id="nogl"></div>
 <div id="scroll"></div>
 <script src="vendor/three.min.js"></script>
 <script src="js/core.js"></script>
+<script src="js/texdata.js"></script>
+<script src="js/dem.js"></script>
+<script src="js/pbr.js"></script>
 <script src="js/glsl.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/world.js"></script>

@@ -4,9 +4,6 @@
   const SH = window.SH, q = new URLSearchParams(location.search);
   const $ = id => document.getElementById(id);
   const canvas = $('gl');
-  /* scenes that read as duplicates of others (same composition, same palette) are not shown */
-  const DROP = ['taishan', 'tulou', 'riyue', 'gugong', 'haerbin', 'mohe', 'xianggang', 'sanya', 'chongqing', 'lijiang', 'sailimu', 'chakayan', 'shapotou'];
-  SH.scenes = SH.scenes.filter(s => !DROP.includes(s.id));
   let engine;
   try { SH.buildTextures(); engine = new SH.Engine(canvas); }
   catch (e) { document.body.classList.add('nogl'); $('nogl').textContent = '无法启动 WebGL2：' + e.message; return; }
