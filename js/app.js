@@ -62,6 +62,9 @@
   /* ---------- DOM: portal gallery, dots ---------- */
   const portal = $('portal'), pgrid = $('pgrid'), dots = $('dots'), hud = $('hud'), loader = $('loader'), cta = $('cta'), hint = $('scrollhint');
   const veil = $('veil'), veilImg = $('veilImg'), tc = $('titlecard'), preload = $('preload');
+  /* scenes that are hosted as their own full experience and shown inside the frame */
+  const EXT = { jiangnan: 'https://4mr1jby2atjyf.doubao.link/app/app_17m0qpyr1n2' }, ext = $('ext'), extFrame = $('extFrame');
+  let extOn = false, extIdx = -1;
   $('total').textContent = String(N).padStart(2, '0'); $('count').textContent = String(N).padStart(2, '0');
   const dotEls = [], cardEls = [];
   scenes.forEach((s, i) => {
@@ -116,7 +119,7 @@
   function showTitle(s, i) {
     $('tcNo').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
     $('tcName').innerHTML = [...s.name].map((ch, k) => '<span style="--i:' + k + '">' + ch + '</span>').join('');
-    $('tcSub').textContent = s.sub || ''; $('tcRegion').textContent = s.region;
+    $('tcSub').textContent = s.sub || ''; $('tcRegion').textContent = s.region; $('tcPoem').textContent = s.poem || '';
     tc.classList.remove('on', 'out'); void tc.offsetWidth; tc.classList.add('on');
   }
   function hideTitle(delay) { clearTimeout(tcTimer); tcTimer = setTimeout(() => { tc.classList.add('out'); setTimeout(() => tc.classList.remove('on', 'out'), 950); }, delay || 0); }
@@ -125,11 +128,28 @@
     if (veilOn) { veil.classList.add('off'); veilOn = false; setTimeout(() => { if (!veilOn) veil.classList.remove('on', 'dim'); }, 1400); }
     hideTitle(300);
   }
+  function closeExt() { extIdx = -1; if (!extOn) return; ext.classList.remove('on'); extFrame.src = 'about:blank'; extOn = false; }
+  function openExt(i, push, viaCard) {
+    const s = scenes[i];
+    if (mode !== 'scene') { setMode('scene'); scrollTo(0, 0); }
+    tOpen = performance.now(); revealed = false; pending = i;
+    const flying = viaCard && flyIn(cardEls[i]);
+    showTitle(s, i);
+    extIdx = i;
+    setTimeout(() => {
+      if (extIdx !== i) return;
+      extFrame.src = EXT[s.id]; ext.classList.add('on'); extOn = true; fillHud(s, i); preload.classList.add('off');
+      setTimeout(reveal, flying ? 2400 : 900);
+    }, flying ? 1300 : 250);
+    if (push !== false) history.replaceState(null, '', '#/' + s.id);
+  }
   function open(i, push, viaCard) {
     if (i < 0 || i >= N) return;
     const s = scenes[i];
+    if (EXT[s.id]) return openExt(i, push, viaCard);
     tOpen = performance.now(); revealed = false; pending = i;
-    if (mode !== 'scene') {
+    if (extOn) { closeExt(); engine.fade = 1; fadeDir = 1; }
+    else if (mode !== 'scene') {
       engine.intro = 0;
       if (viaCard && flyIn(cardEls[i])) setTimeout(() => { if (mode !== 'scene') { setMode('scene'); scrollTo(0, 0); switchTo(pending); } }, 760);
       else { setMode('scene'); scrollTo(0, 0); if (cur >= 0) fadeDir = 1; }
@@ -137,7 +157,7 @@
     showTitle(s, i);
     if (push !== false) history.replaceState(null, '', '#/' + s.id);
   }
-  function home() { if (mode === 'portal') return; setMode('portal'); scrollTo(0, 0); history.replaceState(null, '', location.pathname + location.search); revealed = true; engine.intro = 1; tc.classList.remove('on'); if (veilOn) { veil.classList.remove('on', 'dim', 'off'); veilOn = false; } }
+  function home() { if (mode === 'portal') return; closeExt(); setMode('portal'); scrollTo(0, 0); history.replaceState(null, '', location.pathname + location.search); revealed = true; engine.intro = 1; tc.classList.remove('on'); if (veilOn) { veil.classList.remove('on', 'dim', 'off'); veilOn = false; } }
   function fillHud(s, i) {
     $('no').textContent = String(i + 1).padStart(2, '0');
     $('name').textContent = s.name; $('sub').textContent = s.sub || '';
@@ -153,7 +173,7 @@
       engine.enter(inst); cur = i; fillHud(scenes[i], i); loader.classList.remove('on'); preload.classList.add('off');
       if (mode === 'scene') {
         engine.intro = veilOn ? 0 : 0.42;
-        const wait = Math.max(0, (veilOn ? 2400 : 1150) - (performance.now() - tOpen));
+        const wait = Math.max(0, (veilOn ? 3000 : 1500) - (performance.now() - tOpen));
         setTimeout(reveal, wait);
       }
     });
@@ -166,8 +186,8 @@
 
   /* ---------- events ---------- */
   $('btnHome').onclick = home; $('brand').onclick = home;
-  $('btnPrev').onclick = () => open(cur > 0 ? cur - 1 : N - 1);
-  $('btnNext').onclick = () => open(cur < N - 1 ? cur + 1 : 0);
+  $('btnPrev').onclick = () => { const b = extOn ? extIdx : cur; open(b > 0 ? b - 1 : N - 1); };
+  $('btnNext').onclick = () => { const b = extOn ? extIdx : cur; open(b < N - 1 ? b + 1 : 0); };
   cta.onclick = () => { if (cur < N - 1) open(cur + 1); else home(); };
   $('btnQ').onclick = () => setQuality(qOrder[(qOrder.indexOf(quality) + 1) % 3], true);
   addEventListener('hashchange', () => {
@@ -190,6 +210,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     const t = now / 1000, dt = Math.min(0.1, t - last); last = t;
+    if (extOn) return;
     if (cur < 0) { if (pending < 0) pending = 0; switchTo(pending); fadeDir = -1; }
     if (fadeDir === 1) {
       engine.fade = Math.min(1, engine.fade + dt / 0.5);
