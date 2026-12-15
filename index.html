@@ -83,6 +83,42 @@ body.is-portal .hud,body.is-portal .dots,body.is-portal .bar,body.is-portal .too
 .nogl{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;letter-spacing:.1em;background:#0c1416}
 body.nogl .nogl{display:flex}
 body.shot{overflow:hidden}
+/* ---------- 入场动画：缩略图展开 → 题名卡 → 镜头推入 ---------- */
+#veil{position:fixed;inset:0;z-index:32;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;background:#0c1416}
+#veil.on{opacity:1;visibility:visible}
+#veil img{position:absolute;display:block;object-fit:cover;will-change:left,top,width,height;filter:saturate(1.06) contrast(1.03)}
+#veil i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 52%,rgba(8,14,16,.3),rgba(8,14,16,.8));opacity:0;transition:opacity .9s}
+#veil.dim i{opacity:1}
+#veil.off{opacity:0;transition:opacity 1.3s ease}
+#titlecard{position:fixed;inset:0;z-index:33;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;visibility:hidden;text-shadow:0 2px 34px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.5);padding:0 24px}
+#titlecard.on{opacity:1;visibility:visible}
+#titlecard.out{opacity:0;transition:opacity .9s ease}
+#titlecard .tc-no{font-size:13px;letter-spacing:.6em;text-indent:.6em;color:var(--amber);margin-bottom:20px;opacity:0}
+#titlecard .tc-name{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(64px,12.5vw,176px);letter-spacing:.2em;text-indent:.2em;line-height:1.05}
+#titlecard .tc-name span{display:inline-block;opacity:0;transform:translateY(55%) rotate(5deg);filter:blur(10px)}
+#titlecard .tc-line{display:block;width:min(440px,62vw);height:1px;margin:28px 0 24px;background:linear-gradient(90deg,transparent,var(--paper),transparent);transform:scaleX(0)}
+#titlecard .tc-sub{margin:0;font-family:var(--kai);font-size:clamp(20px,2.7vw,36px);letter-spacing:.5em;text-indent:.5em;opacity:0}
+#titlecard .tc-region{margin:20px 0 0;font-size:12px;letter-spacing:.5em;text-indent:.5em;opacity:0}
+#titlecard.on .tc-no{animation:tcUp .8s .12s cubic-bezier(.2,.7,.2,1) both}
+#titlecard.on .tc-name span{animation:tcIn 1.05s cubic-bezier(.16,.8,.2,1) both;animation-delay:calc(.22s + var(--i) * 120ms)}
+#titlecard.on .tc-line{animation:tcLine 1.1s .55s cubic-bezier(.2,.7,.2,1) both}
+#titlecard.on .tc-sub{animation:tcUp .9s .7s cubic-bezier(.2,.7,.2,1) both}
+#titlecard.on .tc-region{animation:tcUp .9s .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes tcIn{to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tcUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes tcLine{to{transform:scaleX(1)}}
+#preload{position:fixed;inset:0;z-index:60;background:#0c1416;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s ease,visibility 1s;overflow:hidden}
+#preload.off{opacity:0;visibility:hidden;pointer-events:none}
+#preload .pl-seal{width:56px;height:56px;background:var(--verm);color:#fff5ea;font-family:var(--kai);font-size:33px;line-height:56px;text-align:center;border-radius:6px;box-shadow:0 6px 34px rgba(194,58,43,.38);animation:plSeal 1.5s cubic-bezier(.2,.7,.2,1) both}
+#preload h1{margin:28px 0 0;font-family:var(--kai);font-weight:400;font-size:clamp(44px,8vw,100px);letter-spacing:.3em;text-indent:.3em;animation:tcUp 1.2s .2s cubic-bezier(.2,.7,.2,1) both}
+#preload h1 em{font-style:normal;color:var(--verm);font-size:.34em;vertical-align:.9em;margin-left:-.1em;letter-spacing:.1em}
+#preload p{margin:24px 0 0;font-size:12px;letter-spacing:.5em;text-indent:.5em;opacity:0;animation:tcUp 1s .7s both}
+#preload .pl-bar{width:min(260px,50vw);height:1px;background:rgba(232,241,241,.14);margin-top:30px;overflow:hidden}
+#preload .pl-bar b{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--amber),transparent);animation:plBar 1.3s linear infinite}
+@keyframes plBar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@keyframes plSeal{from{opacity:0;transform:scale(1.7) rotate(-9deg)}to{opacity:1;transform:none}}
+body.shot #veil,body.shot #titlecard,body.shot #preload{display:none}
+@media (max-width:760px){#titlecard .tc-no{font-size:11px}#titlecard .tc-region{font-size:11px}}
 body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,body.shot .loader,body.shot .toast,body.shot .cta,body.shot .scrollhint{display:none}
 @media (max-width:760px){.brand small,.hud .prose{display:none}.dots{gap:5px}.dot i{width:5px;height:5px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pcard b{font-size:20px}}
 </style>
@@ -148,6 +184,9 @@ body.shot .top,body.shot .hud,body.shot .dots,body.shot .bar,body.shot .portal,b
 </section>
 <div class="loader" id="loader">云起</div>
 <div class="toast" id="toast"></div>
+<div id="veil"><img id="veilImg" alt=""><i></i></div>
+<div id="titlecard"><span class="tc-no" id="tcNo"></span><h2 class="tc-name" id="tcName"></h2><i class="tc-line"></i><p class="tc-sub" id="tcSub"></p><p class="tc-region" id="tcRegion"></p></div>
+<div id="preload"><span class="pl-seal">山</span><h1>山河<em>中国</em></h1><p>正在铺开光影 · 让下一程流畅抵达</p><div class="pl-bar"><b></b></div></div>
 <div class="nogl" id="nogl"></div>
 <div id="scroll"></div>
 <script src="vendor/three.min.js"></script>

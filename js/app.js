@@ -61,6 +61,7 @@
 
   /* ---------- DOM: portal gallery, dots ---------- */
   const portal = $('portal'), pgrid = $('pgrid'), dots = $('dots'), hud = $('hud'), loader = $('loader'), cta = $('cta'), hint = $('scrollhint');
+  const veil = $('veil'), veilImg = $('veilImg'), tc = $('titlecard'), preload = $('preload');
   $('total').textContent = String(N).padStart(2, '0'); $('count').textContent = String(N).padStart(2, '0');
   const dotEls = [], cardEls = [];
   scenes.forEach((s, i) => {
@@ -76,7 +77,7 @@
       pgrid.appendChild(c);
     }
     c.dataset.q = (s.name + ' ' + (s.sub || '') + ' ' + s.region).toLowerCase(); c.dataset.region = s.region;
-    c.onclick = () => open(i); cardEls.push(c);
+    c.onclick = () => open(i, undefined, true); cardEls.push(c);
   });
   const filters = $('filters'), search = $('search'), regions = [...new Set(scenes.map(s => s.region))];
   let region = '';
@@ -96,14 +97,47 @@
 
   /* ---------- state ---------- */
   let mode = 'portal', cur = -1, u = 0.5, fadeDir = 0, pending = -1, last = performance.now() / 1000, queued = new Set(), slow = 0, frames = 0;
+  let tOpen = 0, revealed = true, veilOn = false, tcTimer = 0;
   function setMode(m) { mode = m; document.body.classList.toggle('is-portal', m === 'portal'); portal.classList.toggle('on', m === 'portal'); cta.classList.remove('on'); hint.classList.remove('on'); }
-  function open(i, push) {
-    if (i < 0 || i >= N) return;
-    if (mode !== 'scene') { setMode('scene'); scrollTo(0, 0); }
-    pending = i; if (cur >= 0) fadeDir = 1;
-    if (push !== false) history.replaceState(null, '', '#/' + scenes[i].id);
+  /* entrance: the clicked thumbnail grows to fill the screen, the title card writes itself, then the 3D scene is revealed */
+  function flyIn(card) {
+    const img = card && card.querySelector('img'); if (!img) return false;
+    const r = img.getBoundingClientRect(); if (r.width < 4) return false;
+    veilImg.src = img.currentSrc || img.src;
+    const st = veilImg.style;
+    st.transition = 'none'; st.left = r.left + 'px'; st.top = r.top + 'px'; st.width = r.width + 'px'; st.height = r.height + 'px'; st.borderRadius = '8px';
+    veil.classList.remove('off', 'dim'); veil.classList.add('on'); veilOn = true;
+    void veilImg.offsetWidth;
+    st.transition = 'left .9s cubic-bezier(.65,0,.15,1),top .9s cubic-bezier(.65,0,.15,1),width .9s cubic-bezier(.65,0,.15,1),height .9s cubic-bezier(.65,0,.15,1),border-radius .9s';
+    st.left = '0'; st.top = '0'; st.width = innerWidth + 'px'; st.height = innerHeight + 'px'; st.borderRadius = '0';
+    setTimeout(() => veil.classList.add('dim'), 520);
+    return true;
   }
-  function home() { if (mode === 'portal') return; setMode('portal'); scrollTo(0, 0); history.replaceState(null, '', location.pathname + location.search); }
+  function showTitle(s, i) {
+    $('tcNo').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+    $('tcName').innerHTML = [...s.name].map((ch, k) => '<span style="--i:' + k + '">' + ch + '</span>').join('');
+    $('tcSub').textContent = s.sub || ''; $('tcRegion').textContent = s.region;
+    tc.classList.remove('on', 'out'); void tc.offsetWidth; tc.classList.add('on');
+  }
+  function hideTitle(delay) { clearTimeout(tcTimer); tcTimer = setTimeout(() => { tc.classList.add('out'); setTimeout(() => tc.classList.remove('on', 'out'), 950); }, delay || 0); }
+  function reveal() {
+    revealed = true;
+    if (veilOn) { veil.classList.add('off'); veilOn = false; setTimeout(() => { if (!veilOn) veil.classList.remove('on', 'dim'); }, 1400); }
+    hideTitle(300);
+  }
+  function open(i, push, viaCard) {
+    if (i < 0 || i >= N) return;
+    const s = scenes[i];
+    tOpen = performance.now(); revealed = false; pending = i;
+    if (mode !== 'scene') {
+      engine.intro = 0;
+      if (viaCard && flyIn(cardEls[i])) setTimeout(() => { if (mode !== 'scene') { setMode('scene'); scrollTo(0, 0); switchTo(pending); } }, 760);
+      else { setMode('scene'); scrollTo(0, 0); if (cur >= 0) fadeDir = 1; }
+    } else if (cur >= 0) fadeDir = 1;
+    showTitle(s, i);
+    if (push !== false) history.replaceState(null, '', '#/' + s.id);
+  }
+  function home() { if (mode === 'portal') return; setMode('portal'); scrollTo(0, 0); history.replaceState(null, '', location.pathname + location.search); revealed = true; engine.intro = 1; tc.classList.remove('on'); if (veilOn) { veil.classList.remove('on', 'dim', 'off'); veilOn = false; } }
   function fillHud(s, i) {
     $('no').textContent = String(i + 1).padStart(2, '0');
     $('name').textContent = s.name; $('sub').textContent = s.sub || '';
@@ -115,7 +149,14 @@
   }
   function queue(i) { if (i < 0 || i >= N || engine.cache.has(i) || queued.has(i)) return; queued.add(i); engine.load(i).then(() => queued.delete(i)); }
   function switchTo(i) {
-    engine.load(i, true).then(inst => { engine.enter(inst); cur = i; fillHud(scenes[i], i); loader.classList.remove('on'); });
+    engine.load(i, true).then(inst => {
+      engine.enter(inst); cur = i; fillHud(scenes[i], i); loader.classList.remove('on'); preload.classList.add('off');
+      if (mode === 'scene') {
+        engine.intro = veilOn ? 0 : 0.42;
+        const wait = Math.max(0, (veilOn ? 2400 : 1150) - (performance.now() - tOpen));
+        setTimeout(reveal, wait);
+      }
+    });
   }
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2600); }
   function setQuality(name, manual) {
@@ -140,6 +181,7 @@
     else if (mode === 'scene' && e.key === 'ArrowLeft') open(cur > 0 ? cur - 1 : N - 1);
   });
   setQuality(quality, false); fit();
+  setTimeout(() => preload.classList.add('off'), 2400);
   addEventListener('resize', fit);
   addEventListener('mousemove', e => { engine.px = e.clientX / innerWidth - 0.5; engine.py = e.clientY / innerHeight - 0.5; }, { passive: true });
   { const i = scenes.findIndex(s => s.id === location.hash.replace(/^#\/?/, '')); if (i >= 0) open(i); }
@@ -158,6 +200,7 @@
       /* scene mode: scroll drives the camera path. portal mode: the backdrop drifts slowly on its own */
       const uu = mode === 'scene' ? SH.clamp(scrollY / (innerHeight * 2.2), 0, 1) : 0.5 + 0.38 * Math.sin(t * 0.045);
       u = uu;
+      if (revealed && engine.intro < 1) engine.intro = Math.min(1, engine.intro + dt / 3.6);
       engine.cameraAt(inst, 0.45 * uu + 0.55 * uu * uu * (3 - 2 * uu), t);
       inst.update(t, dt, uu);
       engine.render(inst, t);

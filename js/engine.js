@@ -47,7 +47,7 @@
       this.type = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
       this.quality = 'med'; this.q = QUALITY.med;
       this.time = 0;
-      this.fade = 0; this.fadeCol = new THREE.Color(0.9, 0.92, 0.93);
+      this.fade = 0; this.fadeCol = new THREE.Color(0.012, 0.02, 0.024); this.intro = 1;
       this.drift = true; this.px = 0; this.py = 0;
       this.fovScale = 1;
       this.cssW = window.innerWidth || 1280; this.cssH = window.innerHeight || 720; this.dpr = window.devicePixelRatio || 1;
@@ -334,6 +334,7 @@
     enter(inst) {
       this.current = inst;
       this.applyAtmo(inst.def.atmo);
+      this.mFinal.uniforms.uFadeCol.value.copy(this.fadeCol);
       U.uWaterY.value = inst.water ? inst.water.level : -1e9;
       this.mComp.uniforms.uAo.value.x = inst.def.ao || 2.2; this.mComp.uniforms.uAo.value.z = inst.def.aoK === undefined ? 0.9 : inst.def.aoK;
       if (inst.clouds) inst.clouds.setAtmo(inst.def.atmo);
@@ -345,6 +346,15 @@
     cameraAt(inst, u, t) {
       const cam = this.camera, v = this._v, tg = this._t;
       const fov = inst.path(u, v, tg);
+      let wide = 0;
+      if (this.intro < 1) {
+        /* entrance: the camera starts pulled back and high behind the path, then glides in */
+        const k = 1 - this.intro, k2 = k * k * (3 - 2 * k);
+        const fwd = new THREE.Vector3().subVectors(tg, v), d = fwd.length();
+        fwd.multiplyScalar(1 / Math.max(d, 1e-3));
+        v.addScaledVector(fwd, -(d * 0.8 + 36) * k2); v.y += (d * 0.34 + 10) * k2; tg.y += d * 0.04 * k2;
+        wide = 16 * k2;
+      }
       if (this.drift) {
         const s = inst.def.drift || 1;
         const rx = Math.cos(t * 0.11) * 2.2 * s + Math.sin(t * 0.053) * 3.1 * s, ry = Math.sin(t * 0.083 + 1.3) * 1.3 * s;
@@ -359,7 +369,7 @@
         if (v.y < floor) v.y = floor;
       }
       const portrait = SH.clamp((this.cssH / this.cssW - 1) * 14, 0, 18);
-      cam.fov = fov + portrait; cam.updateProjectionMatrix();
+      cam.fov = fov + portrait + wide; cam.updateProjectionMatrix();
       cam.position.copy(v); cam.lookAt(tg); cam.updateMatrixWorld();
     }
 
