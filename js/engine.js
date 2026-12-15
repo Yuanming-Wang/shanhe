@@ -181,8 +181,9 @@
         }`, { tScene: { value: null }, tDepth: { value: null }, uSunUV: { value: new THREE.Vector2(0.5, 0.5) }, uSunCol: { value: new THREE.Color() }, uStrength: { value: 0 } });
 
       this.mFinal = mk(`uniform sampler2D tScene, tBloom, tRays;
-        uniform float uBloom, uExposure, uContrast, uSat, uVignette, uFade, uCA, uTime;
+        uniform float uBloom, uExposure, uContrast, uSat, uVignette, uFade, uCA, uTime, uSharp;
         uniform vec3 uTint, uFadeCol;
+        uniform vec2 uTexel;
         varying vec2 vUv;
         const mat3 ACES_IN = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
         const mat3 ACES_OUT = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
@@ -194,6 +195,9 @@
           vec2 c = vUv - 0.5;
           vec2 off = c * dot(c, c) * uCA;
           vec3 col = vec3(texture2D(tScene, vUv - off).r, texture2D(tScene, vUv).g, texture2D(tScene, vUv + off).b);
+          // unsharp mask on the HDR scene: restores the micro-contrast that the half-res chain and FXAA soften
+          vec3 blur = (texture2D(tScene, vUv + vec2(uTexel.x, 0.0)).rgb + texture2D(tScene, vUv - vec2(uTexel.x, 0.0)).rgb + texture2D(tScene, vUv + vec2(0.0, uTexel.y)).rgb + texture2D(tScene, vUv - vec2(0.0, uTexel.y)).rgb) * 0.25;
+          col = max(col + (col - blur) * uSharp, 0.0);
           col = mix(col, texture2D(tBloom, vUv).rgb, uBloom);
           col += texture2D(tRays, vUv).rgb;
           col = rrt(ACES_IN * col * uExposure);
@@ -215,7 +219,8 @@
         }`, {
         tScene: { value: null }, tBloom: { value: null }, tRays: { value: null },
         uBloom: { value: 0.05 }, uExposure: { value: 1 }, uContrast: { value: 1.04 }, uSat: { value: 1.08 }, uVignette: { value: 0.3 },
-        uFade: { value: 0 }, uCA: { value: 0.012 }, uTime: U.uTime, uTint: { value: new THREE.Color(1, 1, 1) }, uFadeCol: { value: new THREE.Color(0.92, 0.93, 0.93) }
+        uFade: { value: 0 }, uCA: { value: 0.012 }, uTime: U.uTime, uTint: { value: new THREE.Color(1, 1, 1) }, uFadeCol: { value: new THREE.Color(0.92, 0.93, 0.93) },
+        uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uSharp: { value: 0.5 }
       });
 
       this.mFxaa = mk(`uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uGrain, uTime; varying vec2 vUv;
@@ -474,6 +479,7 @@
 
       const f = this.mFinal.uniforms;
       f.tScene.value = this.rtFinal.texture; f.tBloom.value = prev.texture; f.tRays.value = this.rtRays.texture; f.uFade.value = this.fade;
+      f.uTexel.value.set(1 / this.rtFinal.width, 1 / this.rtFinal.height);
       this.pass(this.mFinal, this.rtLDR);
       const x = this.mFxaa.uniforms;
       x.tSrc.value = this.rtLDR.texture; x.uTexel.value.set(1 / this.iw, 1 / this.ih);

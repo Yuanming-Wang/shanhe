@@ -90,14 +90,27 @@ vec3 applyFog(vec3 col, vec3 wpos){
   return mix(col, fogColor(rd), f);
 }
 vec3 hemi(vec3 N){ return mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5) * 1.2 + uSunCol * 0.045 * (0.7 + 0.3 * N.y); }
+/* drifting cloud shadows: large soft patches of shade that travel across the land */
+float cloudShade(vec3 wpos){
+  vec2 q = wpos.xz * 0.0011 + vec2(uTime * 0.006, uTime * 0.0025);
+  float c = 0.5 + 0.25 * (sin(q.x * 3.1 + sin(q.y * 2.3) * 1.7) + sin(q.y * 2.7 + sin(q.x * 1.9 + 1.3) * 1.9));
+  return 1.0 - 0.4 * smoothstep(0.5, 0.74, c);
+}
 vec3 lit(vec3 albedo, vec3 N, vec3 wpos, float shadow, float ao, float rough, float spec){
-  float ndl = max(dot(N, uSunDir), 0.0);
-  vec3 c = albedo * (uSunCol * ndl * shadow + hemi(N) * ao);
+  float nl = dot(N, uSunDir);
+  /* wrapped diffuse: the terminator is never a hard line, and surfaces turned away still catch a little sun */
+  float ndl = pow(clamp((nl + 0.16) / 1.16, 0.0, 1.0), 1.25);
+  vec3 V = normalize(cameraPosition - wpos);
+  vec3 c = albedo * (uSunCol * ndl * shadow * cloudShade(wpos) + hemi(N) * ao);
+  /* light bounced off the sunlit ground onto faces turned away from the sun */
+  c += albedo * uSunCol * 0.055 * clamp(0.5 - nl * 0.5, 0.0, 1.0) * (0.55 + 0.45 * N.y) * ao;
+  /* sky sheen at grazing angles: the faint bluish film that makes surfaces read as real materials */
+  float fr = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+  c += (uAmbSky * 1.15 + uSunCol * 0.03) * fr * 0.42 * (1.0 - clamp(rough, 0.0, 1.0)) * ao;
   if (spec > 0.0) {
-    vec3 V = normalize(cameraPosition - wpos);
     vec3 H = normalize(V + uSunDir);
     float p = mix(220.0, 6.0, clamp(rough, 0.0, 1.0));
-    c += uSunCol * pow(max(dot(N, H), 0.0), p) * spec * shadow * step(0.0, dot(N, uSunDir));
+    c += uSunCol * pow(max(dot(N, H), 0.0), p) * spec * shadow * step(0.0, nl);
   }
   return c;
 }
