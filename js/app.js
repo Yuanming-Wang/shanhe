@@ -68,10 +68,15 @@
     const b = document.createElement('button');
     b.className = 'dot'; b.innerHTML = '<i></i><span>' + no + ' ' + s.name + '</span>';
     b.onclick = () => open(i); dots.appendChild(b); dotEls.push(b);
-    const c = document.createElement('button');
-    c.className = 'pcard'; c.dataset.q = (s.name + ' ' + (s.sub || '') + ' ' + s.region).toLowerCase(); c.dataset.region = s.region;
-    c.innerHTML = '<span class="ph"><img loading="lazy" src="assets/thumbs/' + s.id + '.jpg" alt="' + s.name + '"></span><span class="tx"><em>' + no + '</em><b>' + s.name + '</b><small>' + (s.sub || '') + '</small><u>' + s.region + '</u></span>';
-    c.onclick = () => open(i); pgrid.appendChild(c); cardEls.push(c);
+    let c = pgrid.children[i];
+    if (!c) {
+      c = document.createElement('button');
+      c.className = 'pcard';
+      c.innerHTML = '<span class="ph"><img loading="lazy" src="assets/thumbs/' + s.id + '.jpg" alt="' + s.name + '"></span><span class="tx"><em>' + no + '</em><b>' + s.name + '</b><small>' + (s.sub || '') + '</small><u>' + s.region + '</u></span>';
+      pgrid.appendChild(c);
+    }
+    c.dataset.q = (s.name + ' ' + (s.sub || '') + ' ' + s.region).toLowerCase(); c.dataset.region = s.region;
+    c.onclick = () => open(i); cardEls.push(c);
   });
   const filters = $('filters'), search = $('search'), regions = [...new Set(scenes.map(s => s.region))];
   let region = '';
