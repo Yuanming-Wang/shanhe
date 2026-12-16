@@ -331,7 +331,7 @@
 
   /* ---------- particles: kind 0 rain, 1 snow/dust, 2 petal/leaf, 3 glow ---------- */
   const PART_VS = G.head + `attribute vec4 aSeed;
-    uniform vec3 uBox, uVel; uniform float uSize, uStretch, uSwirl;
+    uniform vec3 uBox, uVel; uniform float uSize, uStretch, uSwirl; uniform vec2 uNear;
     varying vec2 vUv; varying float vA, vZ;
     void main(){
       vec3 seed = aSeed.xyz;
@@ -342,7 +342,7 @@
       float size = uSize * (0.6 + 0.8 * aSeed.w);
       float zc = -(viewMatrix * vec4(p, 1.0)).z;
       float wpx = max(size, zc * uPx * 1.25);
-      float nearFade = smoothstep(0.7, 3.5, zc) * (size / wpx);
+      float nearFade = smoothstep(uNear.x, uNear.y, zc) * (size / wpx);
       #ifdef BILLBOARD
         float ang = uTime * (0.6 + aSeed.x * 1.6) + aSeed.y * 30.0;
         float cs = cos(ang), sn = sin(ang);
@@ -387,7 +387,7 @@
     const box = o.box || [60, 40, 60], vel = o.vel || [0, -1, 0], base = SH.c(o.color || '#ffffff');
     const uniforms = {
       uBox: { value: new THREE.Vector3(box[0], box[1], box[2]) }, uVel: { value: new THREE.Vector3(vel[0], vel[1], vel[2]) },
-      uSize: { value: o.size || 0.05 }, uStretch: { value: o.stretch || 1 }, uSwirl: { value: o.swirl || 0 },
+      uSize: { value: o.size || 0.05 }, uStretch: { value: o.stretch || 1 }, uSwirl: { value: o.swirl || 0 }, uNear: { value: kind === 2 ? new THREE.Vector2(4, 11) : new THREE.Vector2(0.7, 3.5) },
       uColor: { value: new THREE.Color(1, 1, 1) }, uOpacity: { value: o.opacity ?? 0.6 }, uSoft: { value: o.soft ?? 1.5 }, uKind: { value: kind }
     };
     const mat = SH.mat(PART_VS, PART_FS, uniforms, { transparent: true, depthTest: false, depthWrite: false, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending });

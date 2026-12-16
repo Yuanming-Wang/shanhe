@@ -187,13 +187,13 @@
      t 树种  tn 乔木数  tr 乔木半径  tm 林斑阈值  ts 最大坡度  gn 草数  gc 草色  fn 花数  fc 花色
      bn 灌丛数  bc 灌丛色  rn 岩块数  rc 岩色  rs 岩块尺度  v [民居风格, 户数]  b 舟  rd 芦苇  lt 荷 */
   const SPEC = {
-    jiangnan: 0, waitan: 0, xianggang: 0,
+    waitan: 0,
     xihu: { t: 'lush', tn: 900, gn: 5000, fn: 700, fc: '#f0a0b4', b: 4, rd: 500, lt: 500 },
     huangshan: { t: 'alpine', tn: 800, ts: 1.4, tm: 0.0, rn: 600, rc: '#8a8378' },
-    wuyuan: { t: 'lush', tn: 900, gn: 5000, fn: 900, fc: '#f0d040', v: ['hui', 16] },
+    wuyuan: { t: 'lush', tn: 900, gn: 0, fn: 5000, fc: '#f0d040', v: ['hui', 16] },
     changcheng: { t: 'north', tn: 1500, tr: 800, ts: 0.9, gn: 3000, rn: 500 },
     xuexiang: { t: 'snow', tn: 800, tm: -0.1, tc: 80, rn: 200 },
-    changbaishan: { t: 'alpine', tn: 900, ts: 0.9, rn: 500 },
+    changbaishan: { t: 'alpine', tn: 900, ts: 0.9, rn: 500, rs: 2.2 },
     hulunbeier: { t: 'north', tn: 160, tm: 0.2, gn: 0, fn: 5000, fc: '#e6d8f4', bn: 900, bc: '#7a9a48', v: ['mongol', 9] },
     hukou: { t: 'loess', tn: 300, gn: 3000, rn: 300, rc: '#8a6a4a' },
     xuankong: { t: 'north', tn: 300, gn: 1500 },

@@ -59,9 +59,10 @@
   /* ---------- DOM: portal gallery, dots ---------- */
   const portal = $('portal'), pgrid = $('pgrid'), dots = $('dots'), hud = $('hud'), loader = $('loader'), cta = $('cta'), hint = $('scrollhint');
   const veil = $('veil'), veilImg = $('veilImg'), tc = $('titlecard'), preload = $('preload');
-  /* scenes that are hosted as their own full experience and shown inside the frame */
-  const EXT = { jiangnan: 'https://4mr1jby2atjyf.doubao.link/app/app_17m0qpyr1n2' }, ext = $('ext'), extFrame = $('extFrame');
-  let extOn = false, extIdx = -1;
+  /* the gallery is grouped by geographic region rather than by province */
+  const MACRO = { '江苏': '江南', '浙江': '江南', '安徽': '江南', '江西': '江南', '上海': '江南', '北京': '华北', '山西': '华北', '内蒙古': '华北', '黑龙江': '东北', '吉林': '东北', '湖南': '华中', '广西': '华南', '广东': '华南', '云南': '西南', '贵州': '西南', '四川': '西南', '西藏': '青藏', '青海': '青藏', '甘肃': '西北', '新疆': '西北' };
+  const macroOf = s => MACRO[s.region.split('·')[0].trim()] || '其他';
+  const latlon = s => Math.abs(s.lat).toFixed(1) + '°' + (s.lat >= 0 ? 'N' : 'S') + ' ' + Math.abs(s.lon).toFixed(1) + '°' + (s.lon >= 0 ? 'E' : 'W');
   $('total').textContent = String(N).padStart(2, '0'); if ($('count')) $('count').textContent = String(N).padStart(2, '0');
   const dotEls = [], cardEls = [];
   scenes.forEach((s, i) => {
@@ -72,16 +73,16 @@
     let c = pgrid.children[i];
     if (!c) {
       c = document.createElement('button');
-      c.className = 'pcard';
-      c.innerHTML = '<span class="ph"><img loading="lazy" src="assets/thumbs/' + s.id + '.jpg" alt="' + s.name + '"></span><span class="tx"><em>' + no + '</em><b>' + s.name + '</b><small>' + (s.sub || '') + '</small><u>' + s.region + '</u></span>';
+      c.type = 'button'; c.className = 'pcard'; c.style.setProperty('--i', i); c.dataset.id = s.id;
+      c.innerHTML = '<span class="ph"><img loading="lazy" src="assets/thumbs/' + s.id + '.jpg" alt="' + s.name + '"></span><span class="ov"></span><span class="top"><em>' + no + '</em><i>' + s.region + '</i><u>' + latlon(s) + '</u></span><span class="tx"><b>' + s.name + '</b><small>' + (s.sub || '') + '</small><span class="pm">' + (s.poem || '') + '</span></span><span class="go">进入 ›</span>';
       pgrid.appendChild(c);
     }
-    c.dataset.q = (s.name + ' ' + (s.sub || '') + ' ' + s.region).toLowerCase(); c.dataset.region = s.region;
+    c.dataset.q = (s.name + ' ' + (s.sub || '') + ' ' + s.region).toLowerCase(); c.dataset.region = s.region; c.dataset.macro = macroOf(s);
     c.onclick = () => open(i, undefined, true); cardEls.push(c);
   });
   /* the opening curtain counts the scenes as their stills arrive; every still is fetched up front so the gallery never pops in */
   const plNow = $('plNow'), plAll = $('plAll'), plBar = $('plBar'), plMsg = $('plMsg'); let plN = 0, plStage = -1;
-  const plT0 = performance.now(), STAGES = ['正在铺开三十二处风景的卷轴', '正在校对山河的底稿', '正在调和天光与云影', '正在推近第一帧镜头'];
+  const plT0 = performance.now(), STAGES = ['正在铺开三十一处风景的卷轴', '正在校对山河的底稿', '正在调和天光与云影', '正在推近第一帧镜头'];
   if (plAll) plAll.textContent = String(N).padStart(2, '0');
   const plSet = () => {
     const p = Math.min(1, plN / N), k = p >= 1 ? 3 : p >= 0.66 ? 2 : p >= 0.33 ? 1 : 0;
@@ -94,9 +95,6 @@
   const plTick = setInterval(() => { if (plN >= N) { clearInterval(plTick); plLift(); } }, 180);
   setTimeout(() => { clearInterval(plTick); plLift(); }, 7000);
   const filters = $('filters'), search = $('search');
-  /* the gallery is grouped by geographic region rather than by province */
-  const MACRO = { '江苏': '江南', '浙江': '江南', '安徽': '江南', '江西': '江南', '上海': '江南', '北京': '华北', '山西': '华北', '内蒙古': '华北', '黑龙江': '东北', '吉林': '东北', '湖南': '华中', '广西': '华南', '广东': '华南', '云南': '西南', '贵州': '西南', '四川': '西南', '西藏': '青藏', '青海': '青藏', '甘肃': '西北', '新疆': '西北' };
-  const macroOf = s => MACRO[s.region.split('·')[0].trim()] || '其他';
   const macros = [...new Set(scenes.map(macroOf))];
   let region = '';
   const chip = (label, val, n) => {
@@ -119,13 +117,12 @@
   const heroAuto = () => { clearInterval(heroTimer); heroTimer = setInterval(() => { if (mode === 'portal') heroSet(heroK + 1); }, 5200); };
   strip.forEach((b, j) => { b.onclick = () => { const i = scenes.findIndex(s => s.id === b.dataset.id); heroSet(j); heroAuto(); if (i >= 0) open(i, undefined, true); }; });
   if (heroImgs.length) heroAuto();
-  const first3d = scenes.findIndex(s => !EXT[s.id]);
-  if ($('btnStart')) $('btnStart').onclick = () => open(first3d < 0 ? 0 : first3d, undefined, true);
+  if ($('btnStart')) $('btnStart').onclick = () => open(0, undefined, true);
   if ($('btnRand')) $('btnRand').onclick = () => open(Math.floor(Math.random() * N), undefined, true);
 
   /* ---------- state ---------- */
   let mode = 'portal', cur = -1, u = 0.5, fadeDir = 0, pending = -1, last = performance.now() / 1000, queued = new Set(), slow = 0, frames = 0;
-  let tOpen = 0, revealed = true, veilOn = false, tcTimer = 0;
+  let tOpen = 0, revealed = true, veilOn = false, tcTimer = 0, openTimer = 0;
   function setMode(m) { mode = m; document.body.classList.toggle('is-portal', m === 'portal'); portal.classList.toggle('on', m === 'portal'); cta.classList.remove('on'); hint.classList.remove('on'); }
   /* entrance: the clicked thumbnail grows to fill the screen, the title card writes itself, then the 3D scene is revealed */
   function flyIn(card) {
@@ -153,36 +150,20 @@
     if (veilOn) { veil.classList.add('off'); veilOn = false; setTimeout(() => { if (!veilOn) veil.classList.remove('on', 'dim'); }, 1400); }
     hideTitle(300);
   }
-  function closeExt() { extIdx = -1; if (!extOn) return; ext.classList.remove('on'); extFrame.src = 'about:blank'; extOn = false; }
-  function openExt(i, push, viaCard) {
-    const s = scenes[i];
-    if (mode !== 'scene') { setMode('scene'); scrollTo(0, 0); }
-    tOpen = performance.now(); revealed = false; pending = i;
-    const flying = viaCard && flyIn(cardEls[i]);
-    showTitle(s, i);
-    extIdx = i;
-    setTimeout(() => {
-      if (extIdx !== i) return;
-      extFrame.src = EXT[s.id]; ext.classList.add('on'); extOn = true; fillHud(s, i); preload.classList.add('off');
-      setTimeout(reveal, flying ? 2400 : 900);
-    }, flying ? 1300 : 250);
-    if (push !== false) history.replaceState(null, '', '#/' + s.id);
-  }
   function open(i, push, viaCard) {
     if (i < 0 || i >= N) return;
     const s = scenes[i];
-    if (EXT[s.id]) return openExt(i, push, viaCard);
+    clearTimeout(openTimer);
     tOpen = performance.now(); revealed = false; pending = i;
-    if (extOn) { closeExt(); engine.fade = 1; fadeDir = 1; }
-    else if (mode !== 'scene') {
+    if (mode !== 'scene') {
       engine.intro = 0;
-      if (viaCard && flyIn(cardEls[i])) setTimeout(() => { if (mode !== 'scene') { setMode('scene'); scrollTo(0, 0); switchTo(pending); } }, 760);
+      if (viaCard && flyIn(cardEls[i])) openTimer = setTimeout(() => { if (mode !== 'scene') { setMode('scene'); scrollTo(0, 0); switchTo(pending); } }, 760);
       else { setMode('scene'); scrollTo(0, 0); if (cur >= 0) fadeDir = 1; }
     } else if (cur >= 0) fadeDir = 1;
     showTitle(s, i);
     if (push !== false) history.replaceState(null, '', '#/' + s.id);
   }
-  function home() { if (mode === 'portal') return; closeExt(); setMode('portal'); scrollTo(0, 0); history.replaceState(null, '', location.pathname + location.search); revealed = true; engine.intro = 1; tc.classList.remove('on'); if (veilOn) { veil.classList.remove('on', 'dim', 'off'); veilOn = false; } }
+  function home() { if (mode === 'portal') return; clearTimeout(openTimer); if (cur >= 0 && fadeDir === 1) { pending = cur; fadeDir = -1; } setMode('portal'); scrollTo(0, 0); history.replaceState(null, '', location.pathname + location.search); revealed = true; engine.intro = 1; tc.classList.remove('on'); if (veilOn) { veil.classList.remove('on', 'dim', 'off'); veilOn = false; } }
   function fillHud(s, i) {
     $('no').textContent = String(i + 1).padStart(2, '0');
     $('name').textContent = s.name; $('sub').textContent = s.sub || '';
@@ -211,8 +192,8 @@
 
   /* ---------- events ---------- */
   $('btnHome').onclick = home; $('brand').onclick = home;
-  $('btnPrev').onclick = () => { const b = extOn ? extIdx : cur; open(b > 0 ? b - 1 : N - 1); };
-  $('btnNext').onclick = () => { const b = extOn ? extIdx : cur; open(b < N - 1 ? b + 1 : 0); };
+  $('btnPrev').onclick = () => open(cur > 0 ? cur - 1 : N - 1);
+  $('btnNext').onclick = () => open(cur < N - 1 ? cur + 1 : 0);
   cta.onclick = () => { if (cur < N - 1) open(cur + 1); else home(); };
   $('btnQ').onclick = () => setQuality(qOrder[(qOrder.indexOf(quality) + 1) % 3], true);
   addEventListener('hashchange', () => {
@@ -234,7 +215,6 @@
   function frame(now) {
     requestAnimationFrame(frame);
     const t = now / 1000, dt = Math.min(0.1, t - last); last = t;
-    if (extOn) return;
     if (cur < 0) { if (pending < 0) pending = 0; switchTo(pending); fadeDir = -1; }
     if (fadeDir === 1) {
       engine.fade = Math.min(1, engine.fade + dt / 0.5);

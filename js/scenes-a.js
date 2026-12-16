@@ -1,4 +1,4 @@
-/* 山河 · 中国 — scenes A: helpers + 华东 (江南 / 西湖 / 黄山 / 婺源 / 外滩) */
+/* 山河 · 中国 — scenes A: helpers + 华东 (西湖 / 黄山 / 婺源 / 外滩) */
 (function () {
   'use strict';
   const SH = window.SH, W = SH.W, N = SH.n, fl = SH.fl, c = SH.c, X = SH.xf, M = SH.M, A = SH.atmo, PI = Math.PI;
@@ -23,7 +23,7 @@
       for (let i = 0; i < P.length - 1; i++) {
         const a = P[i], b = P[i + 1], ay = (o.flat ?? Hf(a[0], a[1])) + lift, by = (o.flat ?? Hf(b[0], b[1])) + lift;
         const run = Math.hypot(b[0] - a[0], b[1] - a[1]), len = Math.hypot(run, by - ay), pitch = Math.atan2(by - ay, run);
-        const m = X((a[0] + b[0]) / 2, (ay + by) / 2, (a[1] + b[1]) / 2, Math.atan2(b[0] - a[0], b[1] - a[1]), 1, 1, 1, -pitch, 0);
+        const m = X((a[0] + b[0]) / 2, (ay + by) / 2, (a[1] + b[1]) / 2, Math.atan2(a[1] - b[1], b[0] - a[0]), 1, 1, 1, -pitch, 0);
         K.add(SH.prim.boxGeo(len * 1.05, h, w), col, mat, new THREE.Matrix4().multiplyMatrices(m, X(0, -h, 0)));
         if (o.rail) for (const s of [-1, 1]) K.add(SH.prim.boxGeo(len * 1.05, 0.9, 0.2), col, mat, new THREE.Matrix4().multiplyMatrices(m, X(0, 0, s * (w / 2 - 0.1))));
       }
@@ -34,84 +34,7 @@
     slope(Hf, x, z, e = 3) { return Math.hypot(Hf(x + e, z) - Hf(x - e, z), Hf(x, z + e) - Hf(x, z - e)) / (2 * e); }
   };
 
-  /* ============ 01 江南 · 烟雨 ============ */
-  SH.scn({
-    id: 'jiangnan', name: '江南', sub: '烟雨', region: '江苏 · 苏州', lat: 31.3, lon: 120.6,
-    poem: '春水碧于天，画船听雨眠', prose: '粉墙黛瓦，小桥流水。细雨把水巷洗成一幅水墨，橹声摇过石桥，灯影在涟漪里慢慢散开。',
-    atmo: A('overcast', { rain: 1, fog: [0.0016, 0.012, 0, 0.00028], cover: 0.8, wind: [0.5, 0.3, 0.25], grade: { contrast: 1.06, sat: 0.92, tint: '#eef4f2' }, fade: '#dfe6e6' }),
-    shadowC: [0, 0, 0], shadowR: 170, drift: 0.45, clear: 2.0,
-    path: [[150, 3.4, 27, 60, 3.6, 24, 46], [70, 3.8, 22, 10, 5, 6, 44], [22, 6.5, 24, -20, 4, -4, 46], [-34, 13, -14, -110, 5, -30, 50], [-120, 24, -62, -40, 3, -16, 54]],
-    build: function* (env) {
-      const zc = x => 38 * Math.sin(x * 0.0042) + 14 * Math.sin(x * 0.011 + 1.3), dz = x => 38 * 0.0042 * Math.cos(x * 0.0042) + 14 * 0.011 * Math.cos(x * 0.011 + 1.3);
-      const xb = -95, land = (x, z) => 1.15 + 0.2 * N.fbm(x * 0.012, z * 0.012, 3);
-      const height = (x, z) => { const d = Math.abs(z - zc(x)), d2 = Math.abs(x - xb); return Math.min(SH.lerp(-2.6, land(x, z), SH.sstep(6.5, 10.5, d)), SH.lerp(-2.2, land(x, z), SH.sstep(4.5, 8, d2))); };
-      const stone = H.rgb('#6b6c64'), grass = H.rgb('#4f5c3a'), mud = H.rgb('#55544a');
-      yield* W.terrain(env, {
-        size: 1400, res: 256, mesh: 256, height, sun: H.sun(env.def.atmo), surf: [0, 0, 0.07, 0.5],
-        paint: (x, z, h, sl, nx, ny, nz, o) => { const d = Math.abs(z - zc(x)), k = SH.sstep(36, 16, d) * SH.sstep(0.6, 1.1, h), n = 0.82 + 0.36 * N.vnoise(x * 0.21, z * 0.21); H.lerp3(o, grass, stone, h < 0.25 ? 0 : k); o[0] *= n; o[1] *= n; o[2] *= n; if (h < 0.25) H.set(o, mud, n); o[3] = 0; o[4] = 0; o[5] = h < 0.25 ? 0 : k; }
-      });
-      W.water(env, { level: 0, color: '#3d4d46', absorb: [0.55, 0.32, 0.3], scale: 1 / 20, chop: 0.13, flow: 0.02, angle: 0.1 });
-      W.sky(env, { cirrus: 0.1 });
-      W.clouds(env, { base: 500, top: 1300, scale: 2800, density: 0.014, fog: 0.00012, bright: 2.1 });
-      const K = W.kit(env), rnd = SH.mulberry(101), Hf = env.heightAt;
-      for (const side of [1, -1]) {
-        let x = -430;
-        while (x < 430) {
-          const w = 8 + rnd() * 5.5, d = 6.5 + rnd() * 1.8, off = 13.5 + d / 2 + rnd() * 2.5;
-          if (Math.abs(x - xb) > 12 + w / 2) {
-            const z = zc(x) + side * off, ry = side > 0 ? Math.atan2(dz(x), -1) : Math.atan2(-dz(x), 1), two = rnd() < 0.4;
-            K.at(x, Hf(x, z) - 0.1, z, ry).house({ w, d, h: two ? 5.6 : 3.4 + rnd() * 0.6, roofH: 1.7 + rnd() * 0.5, steps: rnd() < 0.5 ? 3 : 5 });
-            if (rnd() < 0.6) K.lantern((rnd() - 0.5) * w * 0.6, 2.5, d / 2 + 0.45, '#ff4a22', 0.22);
-            K.end();
-          }
-          x += w + 1.2 + rnd() * 3.5;
-        }
-        for (let k = 0; k < 46; k++) {
-          const x2 = -420 + rnd() * 840, z2 = zc(x2) + side * (34 + rnd() * 26);
-          if (Math.abs(x2 - xb) < 14) continue;
-          K.at(x2, Hf(x2, z2) - 0.1, z2, rnd() * 6.28).house({ w: 8 + rnd() * 6, d: 7, h: 3.3 + rnd() * 2.4, roofH: 1.8, steps: 3 }).end();
-        }
-      }
-      for (const side of [1, -1]) for (let z = zc(xb) + 34; z < 260; z += 11 + rnd() * 4) {
-        const x = xb + side * (9.5 + 3.5 + rnd() * 1.5);
-        K.at(x, Hf(x, z) - 0.1, z, side > 0 ? -PI / 2 : PI / 2).house({ w: 8 + rnd() * 4, d: 6.5, h: 3.4 + rnd() * 2, roofH: 1.7, steps: 3 }).end();
-      }
-      K.at(0, 1.0, zc(0), Math.atan2(1, dz(0))).bridge({ span: 21, width: 4.2, rise: 4.4 }).end();
-      K.at(xb, 1.0, zc(xb) + 62, 0).bridge({ span: 15, width: 3.4, rise: 3.2 }).end();
-      const b1 = W.boat(env, { lamp: '#ff6a2a' }), b2 = W.boat(env, {}), b3 = W.boat(env, { lamp: '#ff6a2a' });
-      b2.position.set(64, 0, zc(64) - 5.4); b2.rotation.y = Math.atan2(-dz(64), 1) + 0.1;
-      b3.position.set(-150, 0, zc(-150) + 5.2); b3.rotation.y = Math.atan2(-dz(-150), 1) + PI;
-      env.onUpdate(t => {
-        const x = 170 - ((t * 1.15) % 250);
-        b1.position.set(x, 0.02 * Math.sin(t * 1.3), zc(x) + 2.2); b1.rotation.y = Math.atan2(dz(x), -1);
-      });
-      const v = (r, k) => H.vary(r, k);
-      W.scatter(env, {
-        geo: fl.willow(), count: 170, bounds: [-430, -170, 430, 170], cells: 8, seed: 5, mat: { sway: 0.05, trans: 0.5 },
-        place: (x, z, r) => { const d = Math.abs(z - zc(x)); if (d < 11 || d > 13.6 || Math.abs(x - xb) < 9 || Math.abs(x) < 15) return null; return [x, Hf(x, z) - 0.1, z, 7.5 + r() * 4.5, r() * 6.28, ...v(r, 0.16), env.shadeAt(x, z)]; }
-      });
-      W.scatter(env, {
-        geo: fl.bamboo(), count: 260, bounds: [-430, -200, 430, 200], cells: 8, seed: 6, mat: { sway: 0.07, trans: 0.5 },
-        place: (x, z, r) => { const d = Math.abs(z - zc(x)); if (d < 26 || d > 75 || Math.abs(x - xb) < 12) return null; return [x, Hf(x, z) - 0.1, z, 7 + r() * 5, r() * 6.28, ...v(r, 0.18), env.shadeAt(x, z)]; }
-      });
-      W.scatter(env, {
-        geo: fl.bush(2), count: 520, bounds: [-430, -170, 430, 170], cells: 8, seed: 7,
-        place: (x, z, r) => { const d = Math.abs(z - zc(x)); if (d < 10.6 || d > 30 || Math.abs(x - xb) < 8.5) return null; return [x, Hf(x, z) - 0.1, z, 1.6 + r() * 2.2, r() * 6.28, ...v(r, 0.2), env.shadeAt(x, z)]; }
-      });
-      W.scatter(env, {
-        geo: fl.grass(7, '#5d7a3a'), count: 4200, bounds: [-430, -170, 430, 170], cells: 10, seed: 8, cast: false, mat: { sway: 0.2, trans: 0.4 },
-        place: (x, z, r) => { const d = Math.abs(z - zc(x)), d2 = Math.abs(x - xb); if ((d < 9.6 && d2 > 7.6) || d > 70) return null; if (d2 < 7.6 && d > 10) return null; return [x, Hf(x, z) - 0.03, z, 1.2 + r() * 1.6, r() * 6.28, ...v(r, 0.22), env.shadeAt(x, z)]; }
-      });
-      W.scatter(env, {
-        geo: fl.lotus(true), count: 300, bounds: [-430, -80, 430, 80], cells: 8, seed: 9, cast: false, mat: { sway: 0.03, trans: 0.4 },
-        place: (x, z, r) => { const d = Math.abs(z - zc(x)); if (d < 4.2 || d > 6.6 || N.vnoise(x * 0.03, z * 0.03) < 0.5) return null; return [x, -0.04, z, 1.5 + r() * 1.1, r() * 6.28, ...v(r, 0.15), 1]; }
-      });
-      W.particles(env, { kind: 0, count: 15000, box: [44, 28, 44], vel: [1.2, -21, 0.6], size: 0.013, stretch: 28, opacity: 0.3, soft: 0.6, fixed: true });
-      W.mist(env, { count: 80, bounds: [-420, -150, 420, 150], y: 2.6, jitter: 3, size: [14, 34], opacity: 0.2, drift: [0.5, 0.15] });
-    }
-  });
-
-  /* ============ 02 西湖 · 断桥 ============ */
+  /* ============ 01 西湖 · 断桥 ============ */
   SH.scn({
     id: 'xihu', name: '西湖', sub: '断桥', region: '浙江 · 杭州', lat: 30.26, lon: 120.15,
     poem: '水光潋滟晴方好，山色空蒙雨亦奇', prose: '一湖烟水，半堤杨柳。断桥不断，孤山不孤。晨雾从宝石山脚漫过来，画舫摇过保俶塔的倒影。',
@@ -142,8 +65,8 @@
       const K = W.kit(env), Hf = env.heightAt, rnd = H.rng(202), stone = '#8d8b82', a = [], b = [];
       for (let x = -440; x <= -69; x += 10) a.push([x, cz(x)]);
       for (let x = -41; x <= 480; x += 10) b.push([x, cz(x)]);
-      H.ribbon(K, Hf, a, { w: 9, h: 2, col: stone, mat: M.brick, flat: 1.0, lift: 0, step: 5 });
-      H.ribbon(K, Hf, b, { w: 9, h: 2, col: stone, mat: M.brick, flat: 1.0, lift: 0, step: 5 });
+      H.ribbon(K, Hf, a, { w: 5.4, h: 2, col: stone, mat: M.brick, flat: 1.0, lift: 0, step: 5 });
+      H.ribbon(K, Hf, b, { w: 5.4, h: 2, col: stone, mat: M.brick, flat: 1.0, lift: 0, step: 5 });
       K.at(-55, 1.0, cz(-55), 0).bridge({ span: 28, width: 6.5, rise: 4.4, col: stone }).end();
       K.at(-26, 1.0, cz(-26) - 7.5, 0.2).pavilion({ r: 2.3, h: 2.9, roofH: 2.1, cols: '#7a1f16' }).end();
       K.at(150, Hf(150, -420) - 2, -420).pagoda({ n: 8, tiers: 7, r: 3.4, h0: 4.4, shrink: 0.93, wall: '#8a7a66' }).end();
@@ -184,11 +107,11 @@
     }
   });
 
-  /* ============ 03 黄山 · 云海 ============ */
+  /* ============ 02 黄山 · 云海 ============ */
   SH.scn({
     id: 'huangshan', name: '黄山', sub: '云海', region: '安徽 · 黄山', lat: 30.13, lon: 118.17,
     poem: '五岳归来不看山，黄山归来不看岳', prose: '奇松破石而生，怪石立于云端。清晨的云海漫过千峰，朝阳把第一道金边镶在花岗岩的脊线上。',
-    atmo: A('morning', { sun: [105, 32], fog: [0.00008, 0.0025, 300, 0.00001], cover: 0.5, rays: 0.5, grade: { contrast: 1.08, sat: 1.0, tint: '#f6f8fa' } }),
+    atmo: A('morning', { sun: [105, 24], fog: [0.00008, 0.0025, 300, 0.00001], cover: 0.5, rays: 0.5, grade: { contrast: 1.08, sat: 1.0, tint: '#f6f8fa' } }),
     shadowC: [0, 400, 0], shadowR: 1300, drift: 1.3, clear: 16, ao: 5, aoK: 0.8,
     path: [[-1100, 720, 700, -200, 560, -100, 44], [-600, 770, 820, 0, 600, 0, 42], [-120, 810, 760, 150, 640, -150, 44], [420, 770, 420, 150, 660, -200, 46], [800, 710, -60, 100, 640, -300, 50]],
     build: function* (env) {
@@ -196,42 +119,44 @@
       const pks = [], pr = H.rng(77);
       for (let i = 0; i < 30; i++) pks.push([(pr() - 0.5) * 3300, (pr() - 0.5) * 3300, 80 + pr() * 150, 300 + pr() * 560]);
       const height = (x, z) => {
-        const w = N.fbm(x * 0.004, z * 0.004, 3);
+        const w = N.fbm(x * 0.004, z * 0.004, 3), rb = N.ridged(x * 0.0048 + 9, z * 0.0048 + 2, 4);
         let h = 150 + 110 * N.fbm(x * 0.0011, z * 0.0011, 4);
         for (let i = 0; i < pks.length; i++) {
           const p = pks[i], d = Math.hypot(x - p[0], z - p[1]) / p[2];
-          if (d < 1.7) { const k = SH.sstep(1.7, 0.22, d), v = 150 + p[3] * Math.pow(k, 0.72) * (1 + 0.24 * w); if (v > h) h = v; }
+          if (d < 1.7) { const k = SH.sstep(1.7, 0.22, d), v = 150 + p[3] * Math.pow(k, 0.72) * (0.78 + 0.24 * w + 0.42 * rb); if (v > h) h = v; }
         }
-        return h + 26 * N.ridged(x * 0.007, z * 0.007, 3) * SH.sstep(220, 520, h);
+        return h + (26 * N.ridged(x * 0.007, z * 0.007, 3) + 14 * N.ridged(x * 0.021, z * 0.021, 3)) * SH.sstep(220, 520, h);
       };
-      const gran = H.rgb('#8f8a80'), veg = H.rgb('#3f5a30');
+      const gran = H.rgb('#7d766b'), veg = H.rgb('#3f5a30'), joint = H.rgb('#4a453d'), warm = H.rgb('#b89a78');
       yield* W.terrain(env, {
         size: 3800, res: 512, mesh: 448, height, sun: H.sun(env.def.atmo), surf: [0, 0.7, 0.006, 1.6], shadowSteps: 64,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
-          const v = SH.sstep(0.6, 0.25, sl) * (0.45 + 0.55 * N.fbm(x * 0.01, z * 0.01, 3)) * SH.sstep(950, 620, h);
-          H.lerp3(o, gran, veg, v); const k = 0.76 + 0.48 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k;
+          const v = SH.sstep(0.75, 0.3, sl) * (0.45 + 0.55 * N.fbm(x * 0.01, z * 0.01, 3)) * SH.sstep(950, 620, h);
+          H.lerp3(o, gran, veg, v); H.lerp3(o, o, joint, SH.sstep(0.5, 0.92, N.ridged(x * 0.04 + 5, z * 0.04, 3)) * SH.sstep(0.4, 1.1, sl) * 0.65); H.lerp3(o, o, warm, (N.fbm(x * 0.006 + 7, z * 0.006, 3) * 0.5 + 0.5) * 0.3);
+          const k = 0.76 + 0.48 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k;
           o[3] = 1; o[4] = 0; o[5] = 0;
         }
       });
       W.sky(env, { cirrus: 0.3, sunSize: 1.1, diskGain: 70 });
-      W.clouds(env, { base: 330, top: 640, scale: 4200, density: 0.03, fog: 0.00004, bright: 1.35, cover: 0.9, relief: 1 });
+      W.clouds(env, { base: 330, top: 680, scale: 2600, density: 0.022, fog: 0.00004, bright: 0.72, cover: 0.92, relief: 1 });
       const K = W.kit(env), Hf = env.heightAt, pk = H.peak(Hf, 60, -60, 260, 20);
       K.at(pk[0], pk[2] - 1.2, pk[1]).pavilion({ r: 3.4, h: 4.2, roofH: 3.2, cols: '#7a1f16' }).end();
       H.ribbon(K, Hf, [[pk[0], pk[1]], [pk[0] - 110, pk[1] + 90], [pk[0] - 250, pk[1] + 170], [pk[0] - 420, pk[1] + 300]], { w: 3, h: 0.5, col: '#9a968c', lift: 0.25, step: 4, rail: true });
       K.rock({ x: pk[0] + 14, y: pk[2] + 2, z: pk[1] + 6, r: 7, sx: 1, sy: 1.5, sz: 0.8, seed: 3, col: '#8a857c', rough: 0.4 });
       W.scatter(env, {
-        geo: fl.pine(), count: 4200, bounds: [-1500, -1500, 1500, 1500], cells: 12, seed: 31,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 330 || h > 900 || H.slope(Hf, x, z, 4) > 1.8) return null; return [x, h - 0.5, z, 10 + r() * 11, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
+        geo: fl.pine(), count: 9000, bounds: [-1500, -1500, 1500, 1500], cells: 12, seed: 31,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 330 || h > 940 || H.slope(Hf, x, z, 4) > 3.2) return null; return [x, h - 0.5, z, 12 + r() * 12, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
       });
       W.scatter(env, {
-        geo: fl.bush(4, '#3c5a2c'), count: 3600, bounds: [-1500, -1500, 1500, 1500], cells: 12, seed: 32, cast: false,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 330 || h > 880 || H.slope(Hf, x, z, 4) > 2.0) return null; return [x, h - 0.4, z, 3 + r() * 4, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
+        geo: fl.bush(4, '#3c5a2c'), count: 5000, bounds: [-1500, -1500, 1500, 1500], cells: 12, seed: 32, cast: false,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 330 || h > 900 || H.slope(Hf, x, z, 4) > 3.4) return null; return [x, h - 0.4, z, 3 + r() * 4, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
       });
+      W.mist(env, { count: 70, bounds: [-1500, -1500, 1500, 1500], y: 620, jitter: 60, size: [160, 360], opacity: 0.3, drift: [1.5, 0.6] });
       W.birds(env, { count: 18, center: [0, 800, 0], radius: 600, height: 160, speed: 0.05, size: 4 });
     }
   });
 
-  /* ============ 06 江西 · 婺源 ============ */
+  /* ============ 03 江西 · 婺源 ============ */
   SH.scn({
     id: 'wuyuan', name: '婺源', sub: '油菜花', region: '江西 · 上饶', lat: 29.25, lon: 117.86,
     poem: '一生痴绝处，无梦到徽州', prose: '粉墙黛瓦掩在金黄的油菜花里，一条清溪绕村而过。石桥卧波，竹影摇窗，远山淡成一笔青黛。',
@@ -245,12 +170,13 @@
         const river = SH.sstep(17, 6, Math.abs(z - rz(x)));
         return 2.4 + val * (30 + 190 * N.ridged(x * 0.0012 + 1, z * 0.0012 + 8, 5)) + 3 * N.fbm(x * 0.01, z * 0.01, 3) * val - river * 4.2;
       };
-      const rape = H.rgb('#c9b23e'), green = H.rgb('#56763a'), dark = H.rgb('#3d6a34'), rock = H.rgb('#8b8778'), mud = H.rgb('#5a5446');
+      const rape = H.rgb('#e0c030'), green = H.rgb('#56763a'), dark = H.rgb('#3d6a34'), rock = H.rgb('#8b8778'), mud = H.rgb('#5a5446');
+      const row = (x, z) => 0.5 + 0.5 * Math.sin((x * 0.92 + z * 0.38) * 0.52 + 2.5 * N.fbm(x * 0.008, z * 0.008, 2));
       yield* W.terrain(env, {
         size: 1800, res: 384, mesh: 320, height, sun: H.sun(env.def.atmo), surf: [0, 0.5, 0.016, 1.1],
         paint: (x, z, h, sl, nx, ny, nz, o) => {
           if (h < 0.4) H.set(o, mud, 0.85 + 0.3 * N.vnoise(x * 0.06, z * 0.06));
-          else if (h < 9) { const f = N.vnoise(x * 0.02, z * 0.02); H.lerp3(o, rape, green, SH.sstep(0.5, 0.62, f)); H.tint(o, 1, 1, 1, 0.82 + 0.36 * N.vnoise(x * 0.3, z * 0.3)); }
+          else if (h < 9) { const f = N.vnoise(x * 0.02, z * 0.02); H.lerp3(o, rape, green, SH.sstep(0.5, 0.62, f)); H.lerp3(o, o, green, SH.sstep(0.72, 0.9, row(x, z)) * 0.75); H.tint(o, 1, 1, 1, 0.82 + 0.36 * N.vnoise(x * 0.3, z * 0.3)); }
           else { H.lerp3(o, green, dark, 0.5 + 0.5 * N.fbm(x * 0.012, z * 0.012, 3)); H.lerp3(o, o, rock, SH.sstep(0.5, 0.8, sl)); const k = 0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3); o[0] *= k; o[1] *= k; o[2] *= k; }
           o[3] = SH.sstep(0.4, 0.8, sl); o[4] = 0; o[5] = 0;
         }
@@ -262,13 +188,17 @@
       for (const [cx, cz, n] of [[-70, 6, 26], [96, -22, 22], [20, 96, 14]]) for (let k = 0; k < n; k++) {
         const x = cx + (rnd() - 0.5) * 110, z = cz + (rnd() - 0.5) * 70;
         if (Math.abs(z - rz(x)) < 24 || Hf(x, z) > 9) continue;
-        K.at(x, Hf(x, z) - 0.15, z, Math.atan2((rz(x + 5) - rz(x - 5)) / 10, 1) + (rnd() < 0.5 ? 0 : PI / 2)).house({ w: 8 + rnd() * 5, d: 6.5 + rnd() * 1.5, h: rnd() < 0.35 ? 5.6 : 3.4 + rnd() * 0.8, roofH: 1.7 + rnd() * 0.5, steps: rnd() < 0.5 ? 3 : 5 }).end();
+        const ry = Math.atan2((rz(x + 5) - rz(x - 5)) / 10, 1) + (rnd() < 0.5 ? 0 : PI / 2), hs = { w: 8 + rnd() * 5, d: 6.5 + rnd() * 1.5, h: rnd() < 0.35 ? 5.6 : 3.4 + rnd() * 0.8, roofH: 1.7 + rnd() * 0.5, steps: rnd() < 0.5 ? 3 : 5 }, wc = c('#2a1c14');
+        K.at(x, Hf(x, z) - 0.15, z, ry).house(hs);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(0.08, 0.62, 0.62, sx * (hs.w / 2 + 0.17), hs.h - 1.25, sz * hs.d * 0.27, wc, M.win);
+        if (hs.w > 9.5) for (const sz of [1, -1]) K.box(0.7, 0.7, 0.08, 0, hs.h - 1.45, sz * (hs.d / 2 + 0.01), wc, M.win);
+        K.end();
       }
       K.at(20, 0.9, rz(20), -PI / 2).bridge({ span: 30, width: 4.4, rise: 4.6, col: '#8f8d86' }).end();
       K.at(-150, Hf(-150, -150) - 0.5, -150).pavilion({ r: 2.6, h: 3.2, roofH: 2.4 }).end();
       W.scatter(env, {
-        geo: fl.bamboo(), count: 420, bounds: [-420, -300, 420, 300], cells: 8, seed: 61, mat: { sway: 0.07, trans: 0.5 },
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 4 || h > 60 || Math.abs(z - rz(x)) < 20) return null; return [x, h - 0.2, z, 8 + r() * 6, r() * 6.28, ...H.vary(r, 0.18), env.shadeAt(x, z)]; }
+        geo: fl.bamboo(), count: 220, bounds: [-420, -300, 420, 300], cells: 8, seed: 61, mat: { sway: 0.07, trans: 0.5 },
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 10 || h > 80 || Math.abs(z - rz(x)) < 20) return null; return [x, h - 0.2, z, 8 + r() * 6, r() * 6.28, ...H.vary(r, 0.18), env.shadeAt(x, z)]; }
       });
       W.scatter(env, {
         geo: fl.broadleaf(4, '#f0b8c6'), count: 130, bounds: [-420, -260, 420, 260], cells: 8, seed: 62,
@@ -279,28 +209,28 @@
         place: (x, z, r) => { const h = Hf(x, z); if (h < 9) return null; return [x, h - 0.4, z, 9 + r() * 9, r() * 6.28, ...H.vary(r, 0.22), env.shadeAt(x, z)]; }
       });
       W.scatter(env, {
-        geo: fl.grass(7, '#d9c431'), count: 5200, bounds: [-420, -260, 420, 260], cells: 10, seed: 64, cast: false, mat: { sway: 0.16, trans: 0.3 },
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.6 || h > 8 || N.vnoise(x * 0.02, z * 0.02) > 0.56 || Math.abs(z - rz(x)) < 15) return null; return [x, h - 0.05, z, 1.6 + r() * 1.2, r() * 6.28, ...H.vary(r, 0.14), 1]; }
+        geo: fl.bush(4, '#f2d22e'), count: 26000, bounds: [-420, -260, 420, 260], cells: 10, seed: 64, cast: false,
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.6 || h > 8 || N.vnoise(x * 0.02, z * 0.02) > 0.56 || Math.abs(z - rz(x)) < 15 || row(x, z) > 0.8) return null; return [x, h - 0.05, z, 1.3 + r() * 1.1, r() * 6.28, ...H.vary(r, 0.12), 1]; }
       });
       W.mist(env, { count: 46, bounds: [-700, -700, 700, 700], y: 30, jitter: 26, size: [70, 160], opacity: 0.18, drift: [0.9, 0.3] });
       W.birds(env, { count: 12, center: [0, 70, 0], radius: 260, height: 30, speed: 0.11, size: 1.6 });
     }
   });
 
-  /* ============ 08 上海 · 外滩 ============ */
+  /* ============ 04 上海 · 外滩 ============ */
   SH.scn({
     id: 'waitan', name: '外滩', sub: '夜上海', region: '上海 · 黄浦', lat: 31.24, lon: 121.49,
     poem: '灯火万家城四畔，星河一道水中央', prose: '黄浦江两岸，一边是百年石筑的万国建筑，一边是直入云霄的玻璃塔楼。江水把霓虹揉碎，汽笛声里夜上海缓缓转身。',
     atmo: A('night', { sun: [200, 30], ambInt: 1.25, fog: [0.00006, 0.003, 0, 0.00001], cover: 0.06, bloom: 0.1, exposure: 1.3, zenith: '#101d46', horizon: '#3d427e', horizonSun: '#6a5278', grade: { contrast: 1.1, sat: 1.18, tint: '#f2f4ff' }, fade: '#0c1220' }),
     shadowC: [0, 0, 0], shadowR: 700, drift: 0.8, clear: 3,
-    path: [[-166, 6, 430, 200, 90, -60, 50], [-160, 10, 130, 330, 120, -80, 46], [-40, 24, -40, 400, 150, -40, 48], [120, 60, -200, 450, 170, 0, 50], [260, 150, -520, 420, 150, 60, 54]],
+    path: [[-166, 6, 430, 200, 90, -60, 50], [-160, 10, 130, 330, 120, -80, 46], [-40, 24, -40, 400, 122, -40, 56], [120, 60, -200, 450, 170, 0, 50], [260, 150, -520, 420, 150, 60, 54]],
     build: function* (env) {
       W.water(env, { level: 0, color: '#0a1420', absorb: [0.5, 0.4, 0.3], scale: 1 / 40, chop: 0.2, flow: 0.02, angle: 1.5, glint: 0.4 });
       W.sky(env, { cirrus: 0.15 });
-      W.clouds(env, { base: 1400, top: 2600, scale: 5000, density: 0.008, fog: 0.00002, bright: 0.5 });
+      W.clouds(env, { base: 1400, top: 2600, scale: 5000, density: 0.005, fog: 0.00002, bright: 0.85 });
       const K = W.kit(env), rnd = H.rng(808), stone = '#b8ad98';
       /* both banks are real ground: the elevation grid sets the height, the scanned stone set the surface */
-      const paveW = H.rgb('#3a3d42'), paveE = H.rgb('#2e3238'), revet = H.rgb('#6f6a60');
+      const paveW = H.rgb('#3a3d42'), paveE = H.rgb('#8a8f98'), revet = H.rgb('#6f6a60');
       yield* W.terrain(env, {
         size: 3600, res: 320, mesh: 288, sun: H.sun(env.def.atmo), surf: [0, 0.6, 0.02, 1.2], shadowSteps: 24,
         height: (x, z) => SH.lerp(-9, 1.4, Math.max(SH.sstep(-134, -146, x), SH.sstep(156, 168, x))),
@@ -321,6 +251,7 @@
       K.at(-172, 1.4, 20, 0).box(2.4, 22, 2.4, 0, 0, 0, c('#c8c2b4'), M.stone).box(2.4, 22, 2.4, 5, 0, 0, c('#c8c2b4'), M.stone).box(2.4, 22, 2.4, 2.5, 0, 5, c('#c8c2b4'), M.stone).end();
       for (let z = -900; z <= 900; z += 34) { K.cyl(0.14, 0.2, 5, -153, 1.4, z, c('#2a2c30'), M.plain, 6); K.lantern(-153, 6.8, z, '#ffe2a8', 0.5); }
       for (let z = -900; z <= 900; z += 6) K.box(0.4, 1.1, 5.6, -151.2, 1.4, z, c('#8f8a80'), M.stone);
+      for (let z = -1100; z <= 1100; z += 15) { K.cyl(0.14, 0.2, 5, 170, 1.4, z, c('#2a2c30'), M.plain, 6); K.lantern(170, 6.8, z, '#ffe2a8', 0.8); }
       /* Lujiazui */
       const pearl = (x, z) => {
         K.at(x, 1.4, z);

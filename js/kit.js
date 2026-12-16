@@ -127,6 +127,17 @@
     g.computeVertexNormals();
     return g;
   }
+  function pillarR(o, a, t) {
+    const seed = o.seed || 0, ca = Math.cos(a), sa = Math.sin(a);
+    const prof = (0.75 + 0.25 * Math.sin(t * 3.1 + seed)) * (1 - 0.35 * Math.pow(t, 3)) * (t < 0.06 ? 0.75 + t * 4 : 1);
+    const crk = Math.pow(1 - Math.abs(N.simplex(ca * 3.4 + seed * 1.3, sa * 3.4 + t * 0.9)), 5), bed = 0.035 * Math.sin(t * 46 + seed * 3);
+    const nz = 1 + 0.32 * N.simplex(ca * 1.3 + seed, sa * 1.3 + t * 2.6) + 0.14 * N.simplex(ca * 4 + seed, sa * 4 + t * 7) + 0.07 * N.simplex(ca * 9 + seed * 2, sa * 9 + t * 24) + bed - 0.2 * crk;
+    return (o.r || 20) * prof * nz;
+  }
+  function pillarPoint(o, a, t, k = 1) {
+    const h = o.h || 160, rr = pillarR(o, a, t) * k, lx = Math.cos(a) * rr, ly = t >= 1 ? h * (1 + 0.01 * (1 - k)) : t * h, lz = Math.sin(a) * rr, lean = o.lean || 0, cl = Math.cos(lean), sl = Math.sin(lean);
+    return [(o.x || 0) + lx * cl - ly * sl, (o.y || 0) + lx * sl + ly * cl, o.z || 0];
+  }
   /* rectangular hip / gable roof with concave curve and upturned corners. hip: 1 = hipped, 0 = gable. s0 > 0 = open ring */
   function roofRect(o) {
     const w = o.w, d = o.d, h = o.h, ov = o.ov ?? 0.7, up = o.up ?? 0.3, curve = o.curve ?? 0.3, hip = o.hip ?? 1, s0 = o.s0 ?? 0, segU = o.segU || 10, segV = o.segV || 6;
@@ -358,14 +369,15 @@
     }
     /* ---- Tibetan white stupa ---- */
     stupa(o) {
-      const r = o.r || 5, white = c(o.col || '#ece8de'), gold = c('#c9a23a');
-      this.box(r * 2.6, r * 0.5, r * 2.6, 0, 0, 0, white, M.plaster);
-      this.box(r * 2.1, r * 0.45, r * 2.1, 0, r * 0.5, 0, white, M.plaster);
-      this.box(r * 1.7, r * 0.35, r * 1.7, 0, r * 0.95, 0, c('#9c2a1c'), M.palace);
-      this.add(new THREE.SphereGeometry(r * 0.85, 16, 10), white, M.plaster, X(0, r * 1.75, 0, 0, 1, 0.9, 1));
-      this.box(r * 0.5, r * 0.5, r * 0.5, 0, r * 2.4, 0, white, M.plaster);
-      this.cyl(r * 0.12, r * 0.34, r * 1.3, 0, r * 2.9, 0, gold, M.gold, 12);
-      this.cyl(r * 0.3, r * 0.3, 0.12, 0, r * 4.2, 0, gold, M.gold, 12);
+      const r = o.r || 5, white = c(o.col || '#ece8de'), gold = c('#c9a23a'), red = c('#9c2a1c');
+      for (let i = 0; i < 3; i++) this.box(r * (2.6 - i * 0.34), r * 0.3, r * (2.6 - i * 0.34), 0, i * r * 0.3, 0, white, M.plaster);
+      this.box(r * 1.7, r * 0.4, r * 1.7, 0, r * 0.9, 0, red, M.palace);
+      this.box(r * 1.76, r * 0.08, r * 1.76, 0, r * 1.22, 0, gold, M.gold);
+      this.add(new THREE.SphereGeometry(r * 0.85, 20, 12), white, M.plaster, X(0, r * 1.8, 0, 0, 1, 0.9, 1));
+      this.box(r * 0.56, r * 0.42, r * 0.56, 0, r * 2.4, 0, white, M.plaster).box(r * 0.64, r * 0.08, r * 0.64, 0, r * 2.74, 0, gold, M.gold);
+      for (let i = 0; i < 13; i++) this.cyl(r * (0.3 - i * 0.014), r * (0.32 - i * 0.014), r * 0.07, 0, r * (2.9 + i * 0.075), 0, gold, M.gold, 12);
+      this.cyl(r * 0.36, r * 0.36, r * 0.05, 0, r * 3.92, 0, gold, M.gold, 14);
+      this.cyl(r * 0.04, r * 0.12, r * 0.26, 0, r * 4.0, 0, gold, M.gold, 8);
       return this;
     }
     /* ---- Fujian tulou: round earthen building ---- */
@@ -409,12 +421,11 @@
     }
     /* ---- tall karst pillar with flat-ish top (zhangjiajie / guilin) ---- */
     pillar(o) {
-      const r = o.r || 20, h = o.h || 160, rings = 22, seg = 18, pos = [], uv = [], idx = [], seed = o.seed || 0;
+      const r = o.r || 20, h = o.h || 160, rings = 34, seg = 30, pos = [], uv = [], idx = [];
       for (let j = 0; j <= rings; j++) {
-        const t = j / rings, prof = (0.75 + 0.25 * Math.sin(t * 3.1 + seed)) * (1 - 0.35 * Math.pow(t, 3)) * (t < 0.06 ? 0.75 + t * 4 : 1);
+        const t = j / rings;
         for (let i = 0; i <= seg; i++) {
-          const a = i / seg * 6.2832, nz = 1 + 0.32 * N.simplex(Math.cos(a) * 1.3 + seed, Math.sin(a) * 1.3 + t * 2.6) + 0.14 * N.simplex(Math.cos(a) * 4 + seed, Math.sin(a) * 4 + t * 7) + 0.07 * N.simplex(Math.cos(a) * 9 + seed * 2, Math.sin(a) * 9 + t * 24);
-          const rr = r * prof * nz * (i === seg ? 1 : 1);
+          const a = i / seg * 6.2832, rr = pillarR(o, a, t);
           pos.push(Math.cos(a) * rr, t * h, Math.sin(a) * rr); uv.push(a * r, t * h * 0.6);
         }
       }
@@ -424,6 +435,7 @@
       const geo = finish(pos, uv, idx);
       return this.add(geo, c(o.col || '#8a857a'), M.stone, X(o.x || 0, o.y || 0, o.z || 0, o.ry || 0, 1, 1, 1, 0, (o.lean || 0)));
     }
+    pillarAt(o, a, t, k) { return pillarPoint(o, a, t, k); }
     lantern(x, y, z, col, s = 0.3) { return this.add(new THREE.SphereGeometry(s, 8, 6), c(col || '#ff5a2a'), M.lamp, X(x, y, z, 0, 1, 1.25, 1)); }
   }
   W.kit = env => { const k = new Kit(env); env.onFinal(() => { if (!k.built && k.geo.count) k.build(); }); return k; };

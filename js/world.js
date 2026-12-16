@@ -288,7 +288,7 @@
     void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vN = normal; vCol = aCol; vMisc = aMisc; vExt = aExt; gl_Position = projectionMatrix * viewMatrix * wp; }`;
   const TERR_FS = G.head + G.noise + G.atmo + `
     varying vec3 vW, vN, vCol; varying vec4 vMisc; varying float vExt;
-    uniform vec4 uSurf, uSurf2; uniform float uTerrSpec; uniform sampler2D tRockD, tRockN, tGndD, tGndN; uniform vec4 uPbr; uniform vec2 uTexMean; uniform sampler2D tSat; uniform vec4 uSat, uSatC; uniform float uRockSat;
+    uniform vec4 uSurf, uSurf2; uniform float uTerrSpec; uniform sampler2D tRockD, tRockN, tGndD, tGndN; uniform vec4 uPbr; uniform vec2 uTexMean; uniform sampler2D tSat; uniform vec4 uSat, uSatC; uniform float uRockSat, uSatK;
     void main(){
       if (uClip.x > 0.5 && vW.y < uClip.y) discard;
       vec3 V = cameraPosition - vW; float dist = length(V);
@@ -417,7 +417,7 @@
           vec3 satC = texture2D(tSat, satUv).rgb; satC = satC * satC * (0.6 + 0.4 * satC);
           float satL = dot(satC, vec3(0.3, 0.55, 0.15));
           float satWet = smoothstep(0.015, 0.05, satC.b - max(satC.r, satC.g * 0.9)) * (1.0 - smoothstep(0.10, 0.22, satL));
-          float satW = smoothstep(0.24, 0.6, satR) * smoothstep(70.0, 380.0, dist) * (1.0 - satWet) * 0.9;
+          float satW = smoothstep(0.24, 0.6, satR) * smoothstep(70.0, 380.0, dist) * (1.0 - satWet) * 0.9 * uSatK;
           alb = mix(alb, alb * 0.25 + satC * 1.15 * mix(vec3(1.0), satDet, 0.45), satW);
         }
       }
@@ -430,12 +430,10 @@
       if (uSurf2.x > 0.5) {
         float st = uSurf2.y, d = ceil(vW.y / st - 0.02) * st - vW.y;
         float zone = smoothstep(26.0, 40.0, vW.y) * smoothstep(520.0, 460.0, vW.y);
-        float tread = (1.0 - smoothstep(0.9, 1.5, d)) * zone;
+        float tread = (1.0 - smoothstep(0.78, 0.9, d / st)) * zone;
         vec3 Rv = reflect(-normalize(V), normalize(vec3((vnoise(p * 0.9 + uTime * 0.25) - 0.5) * 0.05, 1.0, (vnoise(p * 2.3 - uTime * 0.2) - 0.5) * 0.05)));
         Rv.y = abs(Rv.y);
         vec3 mir = skyColor(Rv) * 0.84 + uSunCol * pow(max(dot(Rv, uSunDir), 0.0), 240.0) * 1.4;
-        float rice = step(0.9, hash12(floor(p * 1.7))) * fade;
-        mir = mix(mir, vec3(0.16, 0.28, 0.07) * (uAmbSky + uSunCol * 0.22), rice * 0.8);
         col = mix(col, mir, tread);
       }
       col = applyFog(col, vW);
@@ -551,7 +549,7 @@
     }
     const sd = SH.sat && SH.sat[id], st = sd && SH.satTex ? SH.satTex(id) : null;
     const su = sd ? new THREE.Vector4(sd.cx, sd.cz, 1 / sd.size, st ? 1 : 0) : new THREE.Vector4(0, 0, 1, 0), suc = new THREE.Vector4(cx, cz, 1 / half, 0);
-    const mat = SH.mat(TERR_VS, TERR_FS, { uSurf: { value: new THREE.Vector4(s[0], s[1], s[2], s[3]) }, uSurf2: { value: new THREE.Vector4(s2[0], s2[1], s2[2], s2[3]) }, uTerrSpec: { value: o.spec || 0 }, tRockD: { value: tr }, tRockN: { value: trn }, tGndD: { value: tg }, tGndN: { value: tgn }, uPbr: pu, uTexMean: tm, uRockSat: { value: pc && pc.sat != null ? pc.sat : 1 }, tSat: { value: st }, uSat: { value: su }, uSatC: { value: suc } });
+    const mat = SH.mat(TERR_VS, TERR_FS, { uSurf: { value: new THREE.Vector4(s[0], s[1], s[2], s[3]) }, uSurf2: { value: new THREE.Vector4(s2[0], s2[1], s2[2], s2[3]) }, uTerrSpec: { value: o.spec || 0 }, tRockD: { value: tr }, tRockN: { value: trn }, tGndD: { value: tg }, tGndN: { value: tgn }, uPbr: pu, uTexMean: tm, uRockSat: { value: pc && pc.sat != null ? pc.sat : 1 }, uSatK: { value: pc && pc.satW != null ? pc.satW : 1 }, tSat: { value: st }, uSat: { value: su }, uSatC: { value: suc } });
     const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false;
     env.add(mesh, 0); mesh.layers.enable(4);
     env.terrainMesh = mesh;
@@ -659,13 +657,17 @@
       float streak = smoothstep(0.3, 0.78, n);
       /* slow lateral variation: thick jets and thin veils */
       float veil = 0.5 + 0.5 * smoothstep(0.25, 0.75, fbm2(vec2(vUv.x * uRepeat * 1.3 + 7.0, vUv.y * 0.35 - uTime * uFlow * 0.12)));
-      float edge = smoothstep(0.0, 0.07, vUv.x) * smoothstep(1.0, 0.93, vUv.x);
+      /* ragged sides: the left and right margins wander with a slow noise so the sheet never reads as a rectangle */
+      float ragL = fbm2(vec2(vUv.x * uRepeat * 0.7 + 11.0, vUv.y * 2.2 - uTime * uFlow * 0.22)), ragR = fbm2(vec2(vUv.x * uRepeat * 0.7 + 23.0, vUv.y * 2.2 - uTime * uFlow * 0.22));
+      float edge = smoothstep(0.0, 0.07, vUv.x * (0.45 + 1.1 * ragL)) * smoothstep(0.0, 0.07, (1.0 - vUv.x) * (0.45 + 1.1 * ragR));
+      /* the curtain splits into heavy jets and thin veils that let the rock behind show through */
+      float gap = smoothstep(0.3, 0.54, fbm2(vec2(vUv.x * uRepeat * 0.9 + 3.0, vUv.y * 0.3 - uTime * uFlow * 0.06)));
       float foam = smoothstep(0.72, 1.0, vUv.y) + smoothstep(0.1, 0.0, vUv.y) * 0.7;
       vec3 N = normalize(vN); if (dot(N, cameraPosition - vW) < 0.0) N = -N;
       float sh = shadowAt(vW, N), nl = max(dot(N, uSunDir), 0.0);
       vec3 light = uAmbSky * 0.95 + uSunCol * (0.1 + 0.5 * nl) * (0.25 + 0.75 * sh);
       vec3 col = mix(uColor, uFoam, clamp(streak * 0.75 + foam, 0.0, 1.0)) * light * (0.7 + 0.5 * veil);
-      float a = (0.34 + 0.66 * streak) * veil * edge * sd * uOpacity;
+      float a = (0.34 + 0.66 * streak) * veil * edge * sd * uOpacity * mix(0.3, 1.0, gap);
       if (a < 0.004) discard;
       gl_FragColor = vec4(col, a);
     }`;

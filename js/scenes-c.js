@@ -3,7 +3,7 @@
   'use strict';
   const SH = window.SH, W = SH.W, N = SH.n, fl = SH.fl, c = SH.c, X = SH.xf, M = SH.M, A = SH.atmo, PI = Math.PI, H = SH.h, white = new THREE.Color(1, 1, 1);
 
-  /* ============ 18 桂林 · 漓江 ============ */
+  /* ============ 11 桂林 · 漓江 ============ */
   SH.scn({
     id: 'guilin', name: '桂林', sub: '漓江', region: '广西 · 桂林', lat: 25.27, lon: 110.29,
     poem: '江作青罗带，山如碧玉簪', prose: '千峰环野立，一水抱城流。竹筏划开青罗带一样的江面，鸬鹚立在筏头，晨雾从峰林间缓缓升起。',
@@ -49,7 +49,7 @@
     }
   });
 
-  /* ============ 19 张家界 · 奇峰 ============ */
+  /* ============ 12 张家界 · 奇峰 ============ */
   SH.scn({
     id: 'zhangjiajie', name: '张家界', sub: '奇峰', region: '湖南 · 张家界', lat: 29.32, lon: 110.43,
     poem: '三千奇峰拔地起，八百秀水绕山流', prose: '石英砂岩的峰林像刀剑一样从谷底刺向天空，峰顶的松树悬在云雾之上。风吹过峡谷，雾海在石柱之间翻涌。',
@@ -66,13 +66,16 @@
       W.water(env, { level: 0, color: '#2f5a4a', absorb: [0.34, 0.14, 0.2], scale: 1 / 20, chop: 0.12, flow: 0.03 });
       W.sky(env, { cirrus: 0.35 });
       W.clouds(env, { base: 50, top: 150, scale: 3600, density: 0.03, fog: 0.00003, bright: 1.25, cover: 0.7, relief: 0.85 });
-      const K = W.kit(env), Hf = env.heightAt, rnd = H.rng(191);
-      for (let k = 0; k < 150; k++) {
-        const x = -1150 + rnd() * 2300, z = -1150 + rnd() * 2300, r = 16 + rnd() * 30, h = 130 + Math.pow(rnd(), 1.5) * 270;
-        if (Math.abs(x - 80 * Math.sin(z * 0.003)) < 70 || Math.hypot(x, z) < 90) continue;
-        const y = Hf(x, z) - 6;
-        K.pillar({ x, y, z, r, h, seed: k * 1.7, col: ['#8d8372', '#7f7667', '#968c7b', '#756d60'][k % 4], lean: (rnd() - 0.5) * 0.05 });
-        for (let t = 0; t < 7; t++) { const a = rnd() * 6.28, rr = rnd() * r * 0.7; K.add(fl.pine(), white, M.plain, X(x + Math.cos(a) * rr, y + h * 1.0 - rnd() * h * 0.12, z + Math.sin(a) * rr, rnd() * 6.28, 6 + rnd() * 7)); }
+      const K = W.kit(env), Hf = env.heightAt, rnd = H.rng(191), cp = env.def.path;
+      const nearPath = (x, z, m) => { for (let i = 0; i + 1 < cp.length; i++) { const a = cp[i], b = cp[i + 1], dx = b[0] - a[0], dz = b[2] - a[2], L2 = dx * dx + dz * dz || 1; let t = ((x - a[0]) * dx + (z - a[2]) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; if (Math.hypot(x - a[0] - dx * t, z - a[2] - dz * t) < m) return true; } return false; };
+      for (let k = 0; k < 240; k++) {
+        const x = -1150 + rnd() * 2300, z = -1150 + rnd() * 2300, r = 14 + rnd() * 30, h = 120 + Math.pow(rnd(), 1.5) * 280;
+        if (Math.abs(x - 80 * Math.sin(z * 0.003)) < 70 || Math.hypot(x, z) < 90 || nearPath(x, z, r + 110)) continue;
+        const y = Hf(x, z) - 6, P = { x, y, z, r, h, seed: k * 1.7, col: ['#857a66', '#776d5c', '#8f8572', '#6c6456'][k % 4], lean: (rnd() - 0.5) * 0.05 };
+        K.pillar(P);
+        for (let t = 0; t < 7; t++) { const a = rnd() * 6.28, p = K.pillarAt(P, a, 1, rnd() * 0.85); K.add(fl.pine(), white, M.plain, X(p[0], p[1] - 0.4, p[2], rnd() * 6.28, 6 + rnd() * 7)); }
+        for (let t = 0; t < 6; t++) { const a = rnd() * 6.28, p = K.pillarAt(P, a, 0.28 + rnd() * 0.64, 0.97); K.add(fl.pine(), white, M.plain, X(p[0], p[1], p[2], rnd() * 6.28, 4 + rnd() * 4)); }
+        for (let t = 0; t < 5; t++) { const a = rnd() * 6.28, p = K.pillarAt(P, a, 0.2 + rnd() * 0.72, 0.95); K.add(fl.bush(5, '#3f5f30'), white, M.plain, X(p[0], p[1], p[2], rnd() * 6.28, 3 + rnd() * 3)); }
       }
       W.scatter(env, {
         geo: fl.pine(), count: 5000, bounds: [-1400, -1400, 1400, 1400], cells: 14, seed: 192,
@@ -83,7 +86,7 @@
     }
   });
 
-  /* ============ 20 凤凰古城 ============ */
+  /* ============ 13 凤凰古城 ============ */
   SH.scn({
     id: 'fenghuang', name: '凤凰', sub: '古城', region: '湖南 · 湘西', lat: 27.95, lon: 109.6,
     poem: '月色下的沱江，流过千年的城', prose: '吊脚楼依着沱江的木桩而立，虹桥把两岸连成一体。暮色四合时红灯笼一盏盏亮起，水里便多了一座摇晃的城。',
@@ -124,7 +127,10 @@
         for (let k = 0; k < 30; k++) { const x2 = -420 + rnd() * 840, z2 = zc(x2) + side * (52 + rnd() * 50); if (Hf(x2, z2) < 12) K.at(x2, Hf(x2, z2) - 0.15, z2, rnd() * 6.28).house({ w: 8 + rnd() * 5, d: 6.5, h: 3.3 + rnd() * 2.4, roofH: 1.8, wall: wood, roof: '#33363a', steps: 1 }).end(); }
       }
       K.at(-60, 0.4, zc(-60), PI / 2).bridge({ span: 66, width: 8, rise: 7, col: '#8a7a66' }).end();
-      K.at(-60, 7.2, zc(-60), 0).hall({ w: 8, d: 30, h: 4.2, roofH: 2.8, base: 0.2, cols: '#7a1f16', wall: '#8a3a26', roof: '#33363a' }).end();
+      K.at(-60, 7.2, zc(-60), 0).hall({ w: 8, d: 30, h: 4.2, roofH: 2.8, base: 0.2, tiers: 2, cols: '#7a1f16', wall: '#8a3a26', roof: '#33363a' });
+      /* the covered bridge reads from the river: a row of lit lattice windows and red posts along both long sides */
+      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { K.box(0.12, 1.5, 1.7, s * 4.06, 2.0, -12.8 + i * 3.2, c('#9a7440'), M.win); K.cyl(0.2, 0.2, 4.2, s * 4.7, 0.2, -14.4 + i * 3.6, c('#7a1f16'), M.plain, 8); }
+      K.end();
       K.at(96, Hf(96, zc(96) + 48) - 0.3, zc(96) + 48).pagoda({ n: 8, tiers: 5, r: 3.2, h0: 3.8, shrink: 0.9, wall: '#8a7a66', roof: '#3a3a3c' }).end();
       K.at(-150, Hf(-150, zc(-150) + 78) - 0.3, zc(-150) + 78, PI).gate({ w: 56, h: 9, d: 10, col: '#7d766a', wall: '#8a3a26' }).end();
       for (let k = 0; k < 26; k++) { const x = -400 + k * 32, zz = zc(x) + 28; K.cyl(0.1, 0.14, 4.5, x, Hf(x, zz), zz, c('#3a2a1e'), M.wood, 6); K.lantern(x, Hf(x, zz) + 4.8, zz, '#ff5a22', 0.3); }
@@ -143,7 +149,7 @@
     }
   });
 
-  /* ============ 21 元阳 · 梯田 ============ */
+  /* ============ 14 元阳 · 梯田 ============ */
   SH.scn({
     id: 'yuanyang', name: '元阳', sub: '梯田', region: '云南 · 红河', lat: 23.11, lon: 102.75,
     poem: '云上梯田，镜里人间', prose: '哈尼人把山切成一千面镜子。日落时分，每一级水田都盛着天空的颜色，从山脚一直铺到云端。',
@@ -171,7 +177,7 @@
     }
   });
 
-  /* ============ 24 丹霞山 ============ */
+  /* ============ 15 丹霞山 ============ */
   SH.scn({
     id: 'danxia', name: '丹霞', sub: '红崖', region: '广东 · 韶关', lat: 25.03, lon: 113.74,
     poem: '色如渥丹，灿若明霞', prose: '红色砂砾岩被流水与风切成一座座赤壁丹崖。锦江绕着群峰流过，崖顶的绿树与脚下的红岩，在夕阳里烧成一片霞光。',
@@ -211,13 +217,13 @@
       });
       W.scatter(env, {
         geo: fl.bamboo(), count: 300, bounds: [-600, -200, 600, 200], cells: 8, seed: 243, mat: { sway: 0.07, trans: 0.5 },
-        place: (x, z, r) => { const d = Math.abs(z - zc(x)); if (d < 36 || d > 52) return null; return [x, Hf(x, z) - 0.2, z, 7 + r() * 5, r() * 6.28, ...H.vary(r, 0.18), env.shadeAt(x, z)]; }
+        place: (x, z, r) => { const d = Math.abs(z - zc(x)); if (d < 43 || d > 53) return null; return [x, Hf(x, z) - 0.2, z, 7 + r() * 5, r() * 6.28, ...H.vary(r, 0.18), env.shadeAt(x, z)]; }
       });
       W.birds(env, { count: 14, center: [0, 120, 0], radius: 320, height: 60, speed: 0.09, size: 2 });
     }
   });
 
-  /* ============ 25 黄果树 · 瀑布 ============ */
+  /* ============ 16 黄果树 · 瀑布 ============ */
   SH.scn({
     id: 'huangguoshu', name: '黄果树', sub: '瀑布', region: '贵州 · 安顺', lat: 25.99, lon: 105.67,
     poem: '白水如棉不用弓弹花自散', prose: '七十七米落差，一百米宽的水幕。犀牛潭上水雾如雨，轰鸣声数里可闻，喀斯特的峰丛在四周层层叠叠地绿着。',
@@ -272,7 +278,7 @@
       /* shrubs clinging to the cliff face, the ledge and the lip */
       W.scatter(env, {
         geo: fl.bush(7, '#27481f'), count: 1100, bounds: [-40, -90, 40, 90], cells: 6, seed: 252,
-        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.5 || h > 80) return null; return [x, h - 0.2, z, 2.2 + r() * 3.6, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
+        place: (x, z, r) => { const h = Hf(x, z); if (h < 1.5 || h > 80 || (x > -3 && x < 14 && z > -58 && z < 55)) return null; return [x, h - 0.2, z, 2.2 + r() * 3.6, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
       });
       W.mist(env, { count: 70, bounds: [-6, -80, 60, 80], y: 9, jitter: 16, size: [16, 40], opacity: 0.42, color: '#f4f8fa', drift: [1.4, 0.2] });
       W.particles(env, { kind: 1, count: 3500, box: [90, 60, 90], vel: [0.6, -1.2, 0], size: 0.2, swirl: 2, color: '#f4f8fa', opacity: 0.22, soft: 4, fixed: true });
@@ -280,7 +286,7 @@
     }
   });
 
-  /* ============ 26 梵净山 ============ */
+  /* ============ 17 梵净山 ============ */
   SH.scn({
     id: 'fanjingshan', name: '梵净山', sub: '金顶', region: '贵州 · 铜仁', lat: 27.91, lon: 108.7,
     poem: '红云瑞气绕金顶，蘑菇石立万古', prose: '武陵主峰之巅，两座殿宇分立在一道石缝两侧，一桥相连。脚下云海翻涌，蘑菇石在风里站了亿万年。',
@@ -288,10 +294,14 @@
     shadowC: [0, 2000, 0], shadowR: 900, drift: 1.0, clear: 10, ao: 5, aoK: 0.8,
     path: [[-560, 2420, 520, 0, 2260, 0, 46], [-300, 2380, 300, 0, 2280, 0, 44], [-120, 2330, 130, 10, 2300, 0, 44], [70, 2320, 60, 0, 2290, 0, 46], [300, 2400, -140, 0, 2280, 0, 52]],
     build: function* (env) {
+      const side = [[-520, -260, 170, 2120], [-180, -640, 190, 2090], [320, -520, 180, 2170], [640, -140, 210, 2130], [560, 380, 170, 2070], [-700, 160, 200, 2100], [-380, -900, 220, 2150], [120, -1000, 210, 2110], [900, -700, 230, 2160], [-900, -500, 220, 2120]];
       const height = (x, z) => {
         const d = Math.hypot(x * 0.8, z), m = Math.exp(-Math.pow(d / 760, 1.5));
         const r = N.ridged(x * 0.0011 + 7, z * 0.0011 + 3, 6);
-        return 300 + 1900 * m * (0.7 + 0.42 * r) + 40 * N.fbm(x * 0.004, z * 0.004, 3) * m + 150 * Math.exp(-Math.pow(d / 110, 2));
+        let h = 300 + 1900 * m * (0.7 + 0.42 * r) + 40 * N.fbm(x * 0.004, z * 0.004, 3) * m + 150 * Math.exp(-Math.pow(d / 110, 2));
+        /* neighbouring summits: only their caps stand clear of the cloud sea */
+        for (let k = 0; k < side.length; k++) { const q = side[k], e = Math.hypot(x - q[0], z - q[1]) / q[2]; if (e < 2.2) h = Math.max(h, (q[3] + 150 * N.ridged(x * 0.004 + k * 3.1, z * 0.004, 4) + 30 * N.fbm(x * 0.012, z * 0.012, 3)) * Math.exp(-e * e * e)); }
+        return h;
       };
       const rock = H.rgb('#8a8078'), dark = H.rgb('#5a5248'), veg = H.rgb('#3f5f30');
       yield* W.terrain(env, {

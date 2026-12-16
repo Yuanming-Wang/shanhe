@@ -305,7 +305,7 @@
       U.uSunCol.value.copy(a.sunCol).multiplyScalar(a.sunInt);
       U.uAmbSky.value.copy(a.ambSky).multiplyScalar(a.ambInt);
       U.uAmbGround.value.copy(a.ambGround).multiplyScalar(a.ambInt);
-      U.uZenith.value.copy(a.zenith).multiplyScalar(a.skyGain || 1); U.uHorizon.value.copy(a.horizon).multiplyScalar(a.skyGain ? 1 : 1.15); U.uHorizonSun.value.copy(a.horizonSun).multiplyScalar(a.skyGain ? 1 : 1.1); U.uMieCol.value.copy(a.mie); U.uSkyK.value = a.skyK || 5;
+      U.uZenith.value.copy(a.zenith).multiplyScalar(a.skyGain || 1); U.uHorizon.value.copy(a.horizon); U.uHorizonSun.value.copy(a.horizonSun); U.uMieCol.value.copy(a.mie); U.uSkyK.value = a.skyK || 5;
       U.uFog.value.set(a.fog[0], a.fog[1], a.fog[2], a.fog[3]);
       U.uNight.value = a.night; U.uWet.value = a.wet; U.uRain.value = a.rain; U.uSnow.value = a.snow || 0;
       U.uWind.value.set(a.wind[0], a.wind[1], a.wind[2], 0);
