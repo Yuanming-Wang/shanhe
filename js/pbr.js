@@ -21,15 +21,19 @@
   /* rs / gs: tiles per metre for rock and ground, ns: normal-map strength, k: vertical scale of the real elevation */
   const def = { rock: 'rock_face', gnd: 'leafy_grass', rs: 1 / 15, gs: 1 / 9, ns: 1, k: 1 };
   const cfg = {
-    dunhuang: { gnd: 'coast_sand_01', gs: 1 / 12 }, huoyanshan: { gnd: 'coast_sand_01', gs: 1 / 12 },
+    dunhuang: { gnd: 'coast_sand_01', gs: 1 / 12 }, huoyanshan: { gnd: 'coast_sand_01', gs: 1 / 12, rock: 'rocky_terrain_02', rs: 1 / 9, ns: 2.2, sat: 0.2 },
     jiayuguan: { gnd: 'gravelly_sand', gs: 1 / 11 },
     changcheng: { rock: 'rocky_terrain_02', gnd: 'gravelly_sand', gs: 1 / 9 },
     xuexiang: { gnd: 'snow_02', gs: 1 / 7, sat: 0.3 }, changbaishan: { gnd: 'snow_02', gs: 1 / 7, sat: 0.3, lake: 1 },
-    danxia: { gnd: 'red_laterite_soil_stones' }, zhangye: { gnd: 'red_laterite_soil_stones' }, hukou: { gnd: 'red_laterite_soil_stones' },
-    waitan: { gnd: 'rock_face', gs: 1 / 7, k: 0.03 },
+    danxia: { gnd: 'red_laterite_soil_stones' }, zhangye: { gnd: 'red_laterite_soil_stones' }, hukou: { gnd: 'red_laterite_soil_stones' }, yuanyang: { gnd: 'red_laterite_soil_stones' },
+    waitan: { gnd: 'rock_face', gs: 1 / 7, k: 0.03 }, fenghuang: { gnd: 'rock_face', gs: 1 / 7 },
     kanas: { gnd: 'brown_mud_leaves_01', gs: 1 / 8, lake: 1 }, jiuzhaigou: { gnd: 'brown_mud_leaves_01', gs: 1 / 8, lake: 1 },
-    erhai: { lake: 1 }, xihu: { lake: 1 }, qinghaihu: { lake: 1 },
-    huangshan: { sat: 0.2 }, zhufeng: { sat: 0.3 }, namucuo: { sat: 0.35, lake: 1 }, fanjingshan: { sat: 0.3 }, daocheng: { sat: 0.3 }
+    guilin: { gnd: 'brown_mud_leaves_01', gs: 1 / 8 }, zhangjiajie: { gnd: 'brown_mud_leaves_01', gs: 1 / 8, rock: 'rocky_terrain_02' },
+    emei: { gnd: 'brown_mud_leaves_01', gs: 1 / 8 }, seda: { gnd: 'brown_mud_leaves_01', gs: 1 / 8 },
+    huangshan: { sat: 0.2, rock: 'rocky_terrain_02', rs: 1 / 10 }, fanjingshan: { sat: 0.3, rock: 'rocky_terrain_02' }, budala: { rock: 'rocky_terrain_02' },
+    xuankong: { rock: 'rocky_terrain_02', gnd: 'rocky_terrain_02', gs: 1 / 10 }, zhufeng: { sat: 0.3, rock: 'rocky_terrain_02' },
+    erhai: { lake: 1 }, xihu: { lake: 1 }, qinghaihu: { lake: 1 }, hulunbeier: { gs: 1 / 7 },
+    namucuo: { sat: 0.35, lake: 1, rock: 'rocky_terrain_02' }, daocheng: { sat: 0.3 }
   };
   SH.pbr = { get(id) { return Object.assign({}, def, cfg[id] || {}); }, load, mean(name) { return (D[name] && D[name].m) || 0.5; } };
   /* real elevation in metres relative to the scene centre, bilinear over the stored grid */

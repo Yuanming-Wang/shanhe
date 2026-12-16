@@ -63,7 +63,7 @@
   SH.scn({
     id: 'xuexiang', name: '雪乡', sub: '柴河', region: '黑龙江 · 海林', lat: 44.58, lon: 128.25,
     poem: '柴门闻犬吠，风雪夜归人', prose: '双峰林场的雪厚过屋檐，蘑菇状的雪顶压着木屋。红灯笼映在雪地上，炊烟笔直地升进零下三十度的夜空。',
-    atmo: A('night', { sun: [20, 35], snow: 1, fog: [0.0004, 0.007, 0, 0.00006], cover: 0.6, exposure: 1.6, bloom: 0.13, zenith: '#0b1430', horizon: '#26304e', grade: { contrast: 1.08, sat: 1.16, tint: '#fff0e6' }, fade: '#0c1220' }),
+    atmo: A('night', { sun: [20, 35], snow: 1, fog: [0.0004, 0.007, 0, 0.00006], cover: 0.6, exposure: 1.7, bloom: 0.14, sunInt: 0.85, ambInt: 1.35, ambSky: '#3c4c74', ambGround: '#1c202c', zenith: '#0c1734', horizon: '#2c3a60', grade: { contrast: 1.08, sat: 1.1, tint: '#fff0e6' }, fade: '#121a2c' }),
     shadowC: [0, 0, 0], shadowR: 320, drift: 0.5, clear: 2.2, ao: 2.5,
     path: [[-130, 26, 120, 0, 6, 0, 46], [-60, 12, 70, 10, 5, 10, 46], [10, 8, 40, 40, 5, -10, 48], [70, 16, -10, 20, 6, -40, 50], [150, 46, -90, 0, 8, 0, 54]],
     build: function* (env) {
@@ -86,7 +86,7 @@
       for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const x = -80 + k * 20; K.cyl(0.1, 0.14, 5, x, Hf(x, s * 7.2), s * 7.2, c('#3a2a1c'), M.wood, 6); K.lantern(x, Hf(x, s * 7.2) + 5.2, s * 7.2, '#ff4a22', 0.36); }
       W.scatter(env, {
         geo: fl.conifer(5), count: 1300, bounds: [-800, -800, 800, 800], cells: 8, seed: 121,
-        place: (x, z, r) => { const h = Hf(x, z); if (Math.hypot(x, z) < 34) return null; return [x, h - 0.3, z, 9 + r() * 9, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
+        place: (x, z, r) => { const h = Hf(x, z), cp = env.def.path; let d2 = 1e12; for (let i = 0; i + 1 < cp.length; i++) { const a = cp[i], b = cp[i + 1], dx = b[0] - a[0], dz = b[2] - a[2]; let t = ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz); t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - a[0] - dx * t, ez = z - a[2] - dz * t; d2 = Math.min(d2, ex * ex + ez * ez); } if (Math.hypot(x, z) < 34 || d2 < 70 * 70) return null; return [x, h - 0.3, z, 9 + r() * 9, r() * 6.28, ...H.vary(r, 0.2), env.shadeAt(x, z)]; }
       });
       W.particles(env, { kind: 1, count: 10000, box: [46, 30, 46], vel: [0.8, -1.9, 0.4], size: 0.06, swirl: 1.3, color: '#ffffff', opacity: 0.9, soft: 0.6, fixed: true });
       for (let k = 0; k < 15; k += 2) W.particles(env, { kind: 3, count: 26, box: [2, 12, 2], vel: [0.1, 0.9, 0], size: 2.2, swirl: 0.6, color: '#d8dce4', opacity: 0.12, soft: 3 });

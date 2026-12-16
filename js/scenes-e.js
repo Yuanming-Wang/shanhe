@@ -128,20 +128,20 @@
   SH.scn({
     id: 'huoyanshan', name: '火焰山', sub: '赤壁', region: '新疆 · 吐鲁番', lat: 42.95, lon: 89.19,
     poem: '八百里火焰，寸草不生', prose: '吐鲁番盆地的红色砂岩被风刻出无数道冲沟。正午的太阳把山体烤得发烫，空气在热浪里扭曲，葡萄沟的绿荫是唯一的清凉。',
-    atmo: A('noon', { sun: [40, 58], fog: [0.00005, 0.003, 0, 0.00001], cover: 0.08, exposure: 0.98, rays: 0.2, skyK: 9, zenith: '#1c58b0', grade: { contrast: 1.12, sat: 0.96, tint: '#fff6ea' } }),
+    atmo: A('noon', { sun: [40, 58], fog: [0.00005, 0.003, 0, 0.00001], cover: 0.08, exposure: 0.84, rays: 0.2, skyK: 9, zenith: '#1c58b0', grade: { contrast: 1.14, sat: 1.0, tint: '#fff6ea' } }),
     shadowC: [0, 100, 0], shadowR: 800, drift: 0.7, clear: 8, ao: 4, aoK: 0.8,
     path: [[-440, 140, 420, 0, 60, 0, 46], [-220, 90, 220, 0, 70, -40, 46], [0, 60, 130, 60, 80, -80, 48], [220, 90, 40, 200, 70, -160, 50], [440, 180, 160, 0, 60, 0, 54]],
     build: function* (env) {
       const height = (x, z) => {
-        const r = N.ridged(x * 0.0009 + 4, z * 0.0034 + 1, 6), e = N.erode(x * 0.008, z * 0.008, 6);
-        return 18 + 250 * Math.pow(r, 1.7) * (0.45 + 0.95 * e) + 8 * N.fbm(x * 0.006, z * 0.006, 3) - 24 * SH.sstep(60, 20, Math.abs(x - 40 * Math.sin(z * 0.004)));
+        const r = N.ridged(x * 0.0009 + 4, z * 0.0034 + 1, 6), e = N.erode(x * 0.012, z * 0.012, 6);
+        return 18 + 250 * Math.pow(r, 1.3) * (0.45 + 0.95 * e) + 8 * N.fbm(x * 0.006, z * 0.006, 3) + 13 * N.erode(x * 0.03 + 9, z * 0.03 + 4, 4) - 24 * SH.sstep(60, 20, Math.abs(x - 40 * Math.sin(z * 0.004)));
       };
-      const r1 = H.rgb('#a8674c'), r2 = H.rgb('#c79b72'), r3 = H.rgb('#8a4a34'), gr = H.rgb('#5a7a3a'), sand = H.rgb('#c2a888');
+      const r1 = H.rgb('#9c4f38'), r2 = H.rgb('#b98058'), r3 = H.rgb('#7a3826'), gr = H.rgb('#5a7a3a'), sand = H.rgb('#c2a888');
       yield* W.terrain(env, {
         size: 2600, res: 512, mesh: 448, height, sun: H.sun(env.def.atmo), surf: [0, 1, 0.03, 2.6], shadowSteps: 64,
         paint: (x, z, h, sl, nx, ny, nz, o) => {
-          const v = Math.abs(x - 40 * Math.sin(z * 0.004)), b = h * 0.05 + 2 * N.fbm(x * 0.004, z * 0.004, 3);
-          H.lerp3(o, r1, r2, SH.sstep(0.3, 0.7, b - Math.floor(b))); H.lerp3(o, o, r3, SH.sstep(0.55, 0.9, sl) * 0.8); H.lerp3(o, o, sand, SH.sstep(40, 8, h) * 0.8);
+          const v = Math.abs(x - 40 * Math.sin(z * 0.004)), b = h * 0.05 + 2 * N.fbm(x * 0.004, z * 0.004, 3), fr = b - Math.floor(b);
+          H.lerp3(o, r1, r2, SH.sstep(0.3, 0.7, fr)); H.lerp3(o, o, r3, SH.sstep(0.36, 0.5, Math.abs((b * 3) - Math.floor(b * 3) - 0.5)) * 0.42); H.lerp3(o, o, r3, SH.sstep(0.55, 0.9, sl) * 0.8); H.lerp3(o, o, sand, SH.sstep(40, 8, h) * 0.8);
           if (v < 40 && h < 14) H.lerp3(o, o, gr, SH.sstep(40, 18, v) * 0.7);
           const k = (0.8 + 0.4 * N.fbm(x * 0.03, z * 0.03, 3)) * (0.7 + 0.5 * N.ridged(x * 0.07, z * 0.07, 2)) * (0.86 + 0.28 * N.vnoise(x * 0.31, z * 0.31)); o[0] *= k; o[1] *= k; o[2] *= k; o[3] = 1; o[4] = 0; o[5] = 0;
         }

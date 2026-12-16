@@ -192,7 +192,7 @@
     huangshan: { t: 'alpine', tn: 800, ts: 1.4, tm: 0.0, rn: 600, rc: '#8a8378' },
     wuyuan: { t: 'lush', tn: 900, gn: 5000, fn: 900, fc: '#f0d040', v: ['hui', 16] },
     changcheng: { t: 'north', tn: 1500, tr: 800, ts: 0.9, gn: 3000, rn: 500 },
-    xuexiang: { t: 'snow', tn: 800, tm: -0.1, rn: 200 },
+    xuexiang: { t: 'snow', tn: 800, tm: -0.1, tc: 80, rn: 200 },
     changbaishan: { t: 'alpine', tn: 900, ts: 0.9, rn: 500 },
     hulunbeier: { t: 'north', tn: 160, tm: 0.2, gn: 0, fn: 5000, fc: '#e6d8f4', bn: 900, bc: '#7a9a48', v: ['mongol', 9] },
     hukou: { t: 'loess', tn: 300, gn: 3000, rn: 300, rc: '#8a6a4a' },
@@ -260,9 +260,11 @@
         geo: rockGeo(), count: sp.rn, cells: 6, seed: 43, ...around(S, 240, (x, z, r, d, h) => {
           if (d > 240 || h > 220 || !on(x, z, 6)) return null;
           const sl = slope(Hf, x, z, 3); if (sl < 0.12 && r() < 0.75) return null;
+          /* on a steep face a half-buried boulder reads as floating: skip cliffs, and sink deeper as the slope steepens */
+          if (sl > 0.95) return null;
           if (waterAt(env, x, z)[0] > -0.1 || blocked(env, x, z, 1.5)) return null;
           const k = 0.7 + r() * 0.6, s = (0.5 + r() * 2.2 + sl * 1.5) * (sp.rs || 1);
-          return [x, Hf(x, z) - 0.15 * s, z, s, r() * 6.28, rc.r * k, rc.g * k, rc.b * k, env.shadeAt(x, z), 0.6 + r() * 0.6];
+          return [x, Hf(x, z) - (0.15 + sl * 0.55) * s, z, s, r() * 6.28, rc.r * k, rc.g * k, rc.b * k, env.shadeAt(x, z), 0.6 + r() * 0.6];
         })
       }));
       yield;
